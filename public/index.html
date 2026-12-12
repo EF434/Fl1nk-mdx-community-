@@ -15,7 +15,7 @@
     </head>
     <body>
 
-    <div id="home-view">
+    <div id="home-view" hidden>
         <header class="page-header">
         <div class="header-items">
             <a class="fl1nk-logo" href="#home">
@@ -43,21 +43,25 @@
                 </ul>
             </nav>
 
-            <button id="back-home-button" class="back-button" type="button"
-                    onclick="switch_page('home')" hidden>Back to Home
-            </button>
 
             <div class="account-controls">
-            <div id="logged-in-user" hidden>
-                <button class="profile-button" type="button">
-                <img id="user-pic" src="images/default_pic.png" alt="">
-                <span id="username"></span>
-                </button>
-            </div>
+                <div id="logged-in-user" hidden>
+                    <button id="profile-button" type="button">
+                        <img id="user-picture" src="images/default_pic.png" alt="">
+                        <span id="profile-username"></span>
+                    </button>
 
-            <button id="login-register-page" type="button">Login / Register</button>
-            <button id="profile_setup_page" type="button">profile setup</button>
-            
+                    <div id="profile-dropdown" hidden>
+                        <button id="view-user-profile" type="button">
+                            <ion-icon name="person-outline"></ion-icon>
+                            My profile  
+                        </button>
+                    </div>
+                </div>
+
+            <button class="position" id="logout-button" type="button">Log out</button>
+            <p id="logout-feedback" role="status"></p>
+\            
 
             </div>
             
@@ -66,10 +70,10 @@
         </header>
 
         <nav class="navbar-links">
-            <button id="nav-home" class="active" type="button">Home</button>
-            <button  id="nav-feed" type="button">Feed</button>
-            <button  id="nav-program" type="button">Program</button>
-            <button  id="nav-create-post" type="button">Create post</button>
+            <button  id="nav-feed" type="button">Communities</button>
+            <button  id="nav-program" type="button">Program Classmates</button>
+            <button  id="nav-create-post" type="button">Feed</button>
+            <button  id="nav-campus-resources" type="button">Campus Resources</button>
         </nav>
 
 
@@ -253,7 +257,7 @@
         </section>
 
         <section id="community-section" class="page" hidden>
-            <button type="button"  id="back-to-communites" class="back-button">
+            <button type="button"  id="back-to-communites" >
                 Back to communities
             </button>
 
@@ -272,8 +276,6 @@
                     <p id="community-discussions"> No discussion yet</p>
                 </section>
 
-                <h2> About this community</h2>
-                <p id="community-description"></p> 
             
 
         </section>
@@ -346,7 +348,7 @@
                                     <img src="images/brian.png">
                                     <div>
                                         <span class="stu-status"> ● Online</span>
-                                        <h3> Brian Tan</h3>
+                                        <h3> Raniya Ambali</h3>
                                         <p> BSc in AI and Data Science</p>
                                         <p> Year 2 - Dubai</p>
                                     </div>
@@ -362,211 +364,102 @@
                                 </p>
 
                                     <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
+                                    <button type="button" class="view-student-profile"> View Profile</button>
                                     <button type="button" class="message-button"> Message</button>
                                 </div>
                             </div>
-
-                            
-                            <div class="student-card card-2">
-                                <div class="student-info">
-                                    <img src="images/emaan.png">
-                                    <div>
-                                        <span class="stu-status"> ● Online</span>
-                                        <h3> Emaan Fatima</h3>
-                                        <p> BSc in AI and Data Science</p>
-                                        <p> Year 2 - Dubai</p>
-                                    </div>
-                                </div>
-                                <div class="hobbies">
-                                    <span> Robotics</span>
-                                    <span> Machine Vision</span>
-                                    <span> Physical AI</span>
-                                </div>
-                                <p class="stu-bio">
-                                    Hi there! I am Emaan and I love learning new things 
-                        
-                                </p>
-
-                                <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
-                                    <button type="button" class="message-button"> Message</button>
-                                </div>
-                            </div>
-
-                            <div class="student-card card-3">
-                                <div class="student-info">
-                                    <img src="images/sarah.png">
-                                    <div>
-                                        <h3> Raniya Ambali</h3>
-                                        <p> BEng Computer Systems engineering</p>
-                                        <p> Year 1 - UK</p>
-                                    </div>
-                                </div>
-                                <div class="hobbies">
-                                    <span> Public Speaking</span>
-                                    <span> Sports</span>
-                                    <span> Robotics</span>
-                                </div>
-                                <p class="stu-bio">
-                                    Hi there! Lets connect  
-                        
-                                </p>
-
-                                <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
-                                    <button type="button" class="message-button"> Message</button>
-                                </div>
-                            </div>
-
-                            <div class="student-card card-4">
-                                <div class="student-info">
-                                    <img src="images/sarah.png">
-                                    <div>
-                                        <h3> Ahmed Khalid</h3>
-                                        <p> BSc in Businesss</p>
-                                        <p> Year 3 - Dubai</p>
-                                    </div>
-                                </div>
-                                <div class="hobbies">
-                                    <span> Mathematics</span>
-
-                                </div>
-                                <p class="stu-bio">
-                                    Hi I am Ahmed, and I love solving business problems  
-                        
-                                </p>
-
-                                <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
-                                    <button type="button" class="message-button"> Message</button>
-                                </div>
-                            </div>
-
-                            <!-- <div class="student-card card-4">
-                                <div class="student-info">
-                                    <img src="assets/images/sarah.png">
-                                    <h3> Jessica Lind</h3>
-                                    <p> IFP in Media and communications</p>
-                                    <p> IFP - Mauritius</p>
-                                </div>
-                                <div class="hobbies">
-                                    <span> Graphic Design</span>
-                                    <span> Painting</span>
-                                    <span> Content writing</span>
-                                </div>
-                                <p class="stu-bio">
-                                    Hi I am Jess, and I love content writing and posting online 
-                        
-                                </p>
-
-                                <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
-                                    <button type="button" class="message-button"> Message</button>
-                                </div>
-                            </div>
-
-                            <div class="student-card card-4">
-                                <div class="student-info">
-                                    <img src="assets/images/sarah.png">
-                                    <h3> Liz Adams</h3>
-                                    <p> BSc in Law</p>
-                                    <p> Year 2 - UK</p>
-                                </div>
-                                <div class="hobbies">
-                                    <span> Debating</span>
-                                </div>
-                                <p class="stu-bio">
-                                    Hey I am Liz, and i am studying law
-                        
-                                </p>
-
-                                <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
-                                    <button type="button" class="message-button"> Message</button>
-                                </div>
-                            </div>
-
-                            <div class="student-card card-5">
-                                <div class="student-info">
-                                    <img src="assets/images/sarah.png">
-                                    <h3> Umer Khan</h3>
-                                    <p> Bsc in Accounting</p>
-                                    <p> Year 1 - UK</p>
-                                </div>
-                                <div class="hobbies">
-                                    <span> Public Speaking</span>
-                                    <span> Sports</span>
-                                    <span> Robotics</span>
-                                </div>
-                                <p class="stu-bio">
-                                    Hi there! Lets connect  
-                        
-                                </p>
-
-                                <div class="card-buttons">
-                                    <button type="button"> View Profile</button>
-                                    <button type="button" class="message-button"> Message</button>
-                                </div>
-                            </div> -->
-
-
-                        </div>
-
                     </div>
                 </div>
 
                 
             </div>
 
+        </section>
+         <section id="student-profile" class="page" hidden>
+            <button type="button"  id="back-to-classmates"  class="back-button">
+                Back to communities
+            </button>
 
+            <div class="stu-profile-card">
+                <div class="student-cover">
+                    <img src="images/student-profile.png">
+                </div>
+
+            <div class="stu-profile-content">
+                <img id="stu-profile-pic">
+
+                <div class="stu-profile-info">
+                    <span id="stu-profile-status" hidden></span>
+                    <h1 id="stu-profile-name"></h1>
+                    <p id="stu-profile-programme"></p>
+                    <p id="stu-profile-year-campus"></p>
+                </div>
+
+                <button type="button" id="student-profile-message">Message</button>
+                <button type="button" id="edit-profile" >Edit profile</button>
+                <button type="button" id="edit-profile" >Follow</button>
+            </div>
+        </div>
+
+
+        <div class="stu-profile-details">
+            <section class="about-student">
+                <h2>About</h2>
+                <p id="student-bio"></p>
+
+                <h2>Interests</h2>
+                <div id="student-interests" class="hobbies"></div>
+            </section>
+
+            <section class="stu-profile-posts">
+                <h2>Recent Posts</h2>
+                <p id="stu-no-posts">No posts yet.</p>
+            </section>
+        </div>
+                    
+        </section>
+        <section id="user-messages" class="page" hidden>
+            <div class="message-page">
+                <div class="message-sidebar">
+                    <h1>Messages</h1>
+                </div>
+
+                <div class="user-conversations">
+                    <img src="brian.png" alt="">
+                    <div>
+                        <span>User</span>
+                    </div>
+                </div>
+            </div>
             
+            <section class="message-chat">
+                <div class="message-chat-header">
+                    <img src="images/brian.png">
+                    <div>
+                        <h2>User</h2>
+                        <p class="message-online">● Online</p> 
+                    </div>
+                </div>
 
+                <div class="no-messages">
+                     <p>No messages yet.</p>
+                </div>
+
+                <div class="message-bar">
+                    <input type="text" placeholder="Send a message">
+                    <button type="button"> Send</button>
+                </div>
+            </section>
         </section>
 
         <section id="create-post" class="page">
 
-            <section class="communites-bar">
-                <div class="bar-content">
-                    <h2>Communities</h2>
-                    <a class="explore-link" href="#community-page"> Explore all →</a>
-                </div>
-
-                <div class="communites-names">
-                    <button type="button" class="ai-comunity">
-                        <img src="images/ai-comminity.png" alt="AI Community Image">
-                        <span>
-                            <strong> AI & Data Science</strong>
-                            <small>2.1k members</small>
-                        </span>
-                    </button>
-
-                    <button type="button" class="computer-comunity">
-                        <img src="images/computer.png" alt="Computer Community Image">
-                        <span>
-                            <strong> Computer Science</strong>
-                            <small>1.1k members</small>
-                        </span>
-                    </button>
-
-                    <button type="button" class="mcs-comunity">
-                        <img src="images/mcs.png" alt="MCS Community Image">
-                        <span>
-                            <strong> MDX Computing Society</strong>
-                            <small>5.1k members</small>
-                        </span>
-                    </button>
-
-
-                    <button type="button" class="sports-comunity">
-                        <img src="images/mdx-sports.png" alt="MDX Sports Image">
-                        <span>
-                            <strong> MDX Sports Club</strong>
-                            <small>9k members</small>
-                        </span>
-                    </button>
-                </div>
-            </section>
+            <div class="feed-content program-pg">
+                <span class="feed-p1"> Start a </span>
+                <span class="feed-p2">  discussion </span>
+                <p> Ask a question and share ideas with students across MDX!</p>
+                <img class="banner-img device-img" src="images/post-banner.png" alt="Classmates Page Banner">
+            </div>
 
             <section>
                 <div class="feed-bar">
@@ -589,7 +482,8 @@
                         <button type="button" id="create-post-button"> + Create post</button>
                        <div id="post-popup" hidden>
                             <form id="post-card">
-                                <h2 id="form-title">Create a Post</h2>
+                                
+                                <h2 id="form-title"> <ion-icon name="create-outline"></ion-icon> Create a Post</h2>
 
                                 <label> Community</label>
                                 <select id="post-community">
@@ -610,12 +504,20 @@
                                 </textarea>
 
                                 <div class="post-tools">
-                                    <button type="button"><i class="bi bi-emoji-smile" aria-hidden="true"></i> Emoji</button>
-                                    <button type="button"><i class="bi bi-image" aria-hidden="true"></i> Image</button>
-                                    <button type="button"><i class="bi bi-camera-video" aria-hidden="true"></i> Video</button>
-                                    <button type="button"><i class="bi bi-link-45deg" aria-hidden="true"></i> Link</button>
+                                    <button type="button" id="post-media-button"><i class="bi bi-image" aria-hidden="true"></i> Media</button>
+                                    <button type="button" id="post-link-button"><i class="bi bi-link-45deg" aria-hidden="true"></i> Link</button>
                                 </div>
 
+                                <input type="file" id="post-media"
+                                    accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+                                    <p id="post-attachment-status" role="status" hidden></p>
+
+                                <div id="post-link-field" hidden>
+                                    <label>Link URL</label>
+                                    <input type="url" id="post-link" placeholder="https://example.com">
+                                </div>
+
+                                <p id="post-feedback" role="status"></p>
                                 <div class="post-action">
                                     <button type="button" id="cancel-post">Cancel</button>
                                     <button type="submit" class="post-question">Post</button>
@@ -625,13 +527,83 @@
                         </div> 
                     </div>
                 </div>
+                <div id="publish-post"></div>
+
+                <div id="post-card-layout" hidden>
+                    <div class="publish-post-card">
+                        <div class="publish-post">
+                            <h1 class="post-header">
+                                <span class="post-community-option"></span>
+                            </h1>
+                            <button type="button" class="delete-post-button" hidden>Delete</button>
+                        </div>
+
+                        <h3 class="post-question"></h3>
+                        <p class="post-description"></p>
+
+                        <img class="post-image" alt="Image attached to this post" hidden>
+                        <video class="post-video" controls preload="metadata" hidden></video>
+                        <a class="post-link" target="_blank" rel="noopener noreferrer" hidden></a>
+
+                        <div class="post-engagement">
+                                <button type="button" disabled>
+                                    <i class="bi bi-heart" aria-hidden="true"></i> 0
+                                </button>
+                                <button type="button" disabled>
+                                    <i class="bi bi-chat" aria-hidden="true"></i> 0
+                                </button>
+                        </div> 
+                    </div>
+                </div>
             </section>
 
         </section>
+
+
+         <section id="campus-resources" class="page">
+            <div class="feed-content program-pg">
+                <span class="feed-p1"> Campus </span>
+                <span class="feed-p2">  Resources </span>
+                <p> Check Dubai’s weather and find books for your studies.</p>
+                <img class="banner-img device-img" src="images/recources-banner.png" alt="Campus Resources Image">
+            </div>
+
+                <div class="campus-recources-grid">
+
+                    <div class="campus-weather-card">
+                        <h2> Dubai Weather</h2>
+                        <p class="weather-location">Dubai, UAE</p>
+                        <span class="weather-icon"><ion-icon name="partly-sunny-outline"></ion-icon></span>
+                        <p id="weather-temperature">2℃</p>
+                        <p id="weather-status">Weather status</p>
+                    </div>
+
+                    <div class="campus-book-card">
+                        <h2>Find Study Books</h2>
+
+                        <label> Topic:</label>
+                        <div class="book-search-bar">
+                            <input type="search" id="book-search" placeholder="Web development book">
+                            <button type="button" class="search-book">Search
+                                
+                            </button>
+                        </div>
+
+                        <ul id="book-results">
+                            <li>    
+                                <span class="book-icon"><ion-icon name="book-outline"></ion-icon></span>
+                                <span> Book tilte</span>
+                                <p> book author</p>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+         </section>
+
         </main>
         </div>
         <section class="login-register-page" id="auth-page" hidden>
-            <button class="back-home" type="button"> 🏠︎ Back Home</button>
             <div class="auth-introduction">
                 <canvas id="fl1nk-mascot" width="362" height="500"></canvas>
                 <div class="page-text">
@@ -657,7 +629,8 @@
             <div class="signup">
 
                 <!-- Add Signup heading-->
-                <form>
+                <form id="register-form" novalidate>
+
                     <!-- Profile Picture -->
                     <div class="upload-picture">
                         <label for="profile-image" class="profile-pic-circle" id="profile-circle">
@@ -665,7 +638,7 @@
                             <span id="plus-icon">+</span>
                         </label>
 
-                        <input type="file" id="profile-image" accept="image/*" required>
+                        <input type="file" id="profile-image" accept="image/*">
                         <p class="error-message" id="profile-pic-error"></p>
                     </div>
 
@@ -725,13 +698,13 @@
                     </div>
 
                     <!-- Sign Up button -->
-                    <p id="success-message"></p>
-                    <button type="button" onclick="processInput()">Sign up</button>
+                    <p id="success-message" role="status"></p>
+                    <button type="submit">Sign up</button>
                 </form>
             </div>
 
             <div class="login">
-                <form>
+                <form id="login-form">
                     
                     <!-- Add email-->
                     <label>Email</label>
@@ -746,7 +719,7 @@
 
                     <!-- submit-->
                     <p class="feedback-message" id="loginFeedback"></p>
-                    <button type="button" onclick="login()">Login</button>
+                    <button type="submit">Login</button>
                 </form>
             </div>
         </div>
@@ -754,8 +727,7 @@
 
 
     <section class="profile_setup_page" id="profile-page" hidden>
-        <button class="back-home" type="button"> 🏠︎ Back Home</button>
-        <form class="profile-form">
+        <form class="profile-form" id="profile-setup-form">
             <div class="side-text">
                 <h1 class="lilita-one-regular">
                     <span>Find your people at MDX</span>
@@ -768,24 +740,24 @@
                 <h2> Complete your profile</h2>
                 <p>Tell us about your studies and interests</p>
                 <button class="profile-button" type="button">
-                <img id="user-pic" src="images/default_pic.png" alt="">
-                <span id="username"></span>
+                    <img id="user-pic" src="images/default_pic.png" alt="">
+                    <span id="username"></span>
                 </button>
 
 
             <div class="profile-content">
                 <label class="program-text field-heading">Program</label>
-                <select id="students-program">
-                    <option value=""> All programs</option>
-                    <option value=""> AI and Data Science</option>
-                    <option value=""> Business Management</option>
-                    <option value=""> IFP in Computer Science</option>
+                <select id="students-program" name="programme">
+                    <option value="all-courses"> All programs</option>
+                    <option value="ai-course"> AI and Data Science</option>
+                    <option value="business-course"> Business Management</option>
+                    <option value="ifp-program"> IFP in Computer Science</option>
                 </select>
 
                 <div class="form-row">
                     <div>
                         <label class="field-heading">Year of study</label>
-                        <select id="user-year" required>
+                        <select id="user-year" name="year" required>
                             <option value="" selected disabled>Select your year</option>
                             <option value="ifp">IFP</option>
                             <option value="1">Year 1</option>
@@ -797,7 +769,7 @@
 
                     <div>
                         <label class="field-heading">Campus</label>
-                        <select id="student-campus">
+                        <select id="student-campus" name="campus">
                             <option>All campuses</option>
                             <option>Dubai Campus</option>
                             <option>UK  Campus</option>
@@ -812,16 +784,17 @@
                     <label><input type="checkbox" name="hobbies" value="web-development"> Web Development</label>
                     <label><input type="checkbox" name="hobbies" value="sport"> Sport</label>
                     <label><input type="checkbox" name="hobbies" value="robotics"> Robotics</label>
-                    <label><input type="checkbox" name="hobbies" value="robotics"> Design</label>
-                    <label><input type="checkbox" name="hobbies" value="robotics"> Events</label>
-                    <label><input type="checkbox" name="hobbies" value="robotics"> Book Reading</label>
-                    <label><input type="checkbox" name="hobbies" value="robotics"> Content Writing</label>
+                    <label><input type="checkbox" name="hobbies" value="design"> Design</label>
+                    <label><input type="checkbox" name="hobbies" value="events"> Events</label>
+                    <label><input type="checkbox" name="hobbies" value="book-reading"> Book Reading</label>
+                    <label><input type="checkbox" name="hobbies" value="content-writing"> Content Writing</label>
                 </div>
                 <label class="field-heading"> About you</label>
                 <textarea id="about-you" name="about" maxlength="200" rows="3">
 
                 </textarea>
-                <button class="setup-button">Finish Setup</button>
+                    <p id="profile-feedback" role="status"></p>
+                    <button class="setup-button" type="submit">Finish Setup</button>
                 </div>
             </div>
         </form>
@@ -851,9 +824,11 @@
      src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js">
     </script>
 
-    <script src="../js/page_navigation.js"> </script>
-    <script src="../js/fl1nk_animation.js"></script>
-    <script src="../js/typing_animation.js"></script>
+    <script src="js/main.js"> </script>
+    <script src="js/fl1nk_animation.js"></script>
+    <script src="js/typing_animation.js"></script>
+    <script src="js/student_profile.js"></script>
+    
 
 
     </body>

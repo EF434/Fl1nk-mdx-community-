@@ -25,9 +25,7 @@ body {
     height: auto;
 }
 
-.navbar-links:has(#nav-home.active) {
-    display: none;
-}
+
 
 .header-items .fl1nk-side-logo{
     display: block;
@@ -434,7 +432,8 @@ footer .copyright-text {
     display: none;
 }
 
-.back-button{
+.back-button,
+#back-to-communites{
     position: relative;
     color: #140113;
     background-color: transparent;
@@ -448,7 +447,8 @@ footer .copyright-text {
     
 }
 
-.back-button:hover {
+.back-button:hover,
+#back-to-communites:hover {
     color: #e71955;
     transform: translateX(-4px);
 }
@@ -860,6 +860,13 @@ footer .copyright-text {
     width: 50%;
     left: 45%;
     top: -100%;
+}
+
+.device-img{
+    width: 45%;
+    left: 55%;
+    top: -120%;
+    height: 190%;
 }
 .community-bar {
     display: flex;
@@ -1334,6 +1341,12 @@ footer .copyright-text {
     font-weight: 700;
 }
 
+
+.position{
+    position: relative;
+    right: 100%;
+}
+
 .profile_setup_page{
     position: relative;
     display: flex;
@@ -1598,7 +1611,7 @@ footer .copyright-text {
 .feed-tabs button{
     background: none;
     border: none;
-    color: #000985;
+    color: #02042a;
     font-size: 16px;
     font-weight: bold;
 }
@@ -1618,10 +1631,11 @@ footer .copyright-text {
 #create-post-button{
     background-color: #f42d63;
     border-radius: 8px;
-    padding: 7px 30px;
+    padding: 8px 35px;
     font-size: 14px;
     cursor: pointer;
     color: #ffffff;
+    border: none;
 }
 
 #create-post-button:hover{
@@ -1632,10 +1646,6 @@ footer .copyright-text {
     border-bottom: 3px solid #f52568;
 }
 
-
-
-
-/* Create a Post card */
 #post-card {
     box-sizing: border-box;
     width: 50%;
@@ -1664,7 +1674,7 @@ footer .copyright-text {
 
 #form-title{
     font-family: "Inter", Arial, sans-serif;
-    color: #00054f;
+    color: #00010e;
     font-size: 25px;
     font-weight: 700;
     margin-top: 2px;
@@ -1775,58 +1785,45 @@ footer .copyright-text {
     border-radius: 12px;
 }
 
-
 .discussion-box {
-    margin: 30px 30px;
+    width: 85%;
+    margin: 55px;
     padding: 30px;
-    background-color: white;
+    background: white;
     border: 1px solid #dedde5;
     border-radius: 16px;
     box-shadow: 0 3px 12px rgba(17, 20, 62, 0.08);
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    width: 60%;
-    height: auto;
 }
 
 .discussion-headers {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
 }
 
 .discussion-headers h2 {
     margin: 0;
     font-size: 32px;
     color: #11143e;
+    border-bottom: 4px solid #ed2870;
+    width: 55px;
+    border-radius: 1px;
 }
 
-/* Short pink line under the heading */
-.discussion-headers h2::after {
-    content: "";
-    display: block;
-    width: 42px;
-    height: 4px;
-    margin-top: 8px;
-    background-color: #ed2870;
-    border-radius: 2px;
-}
 
 #discussion-button {
-    padding: 10px 16px;
+    padding: 1px 12px;
     border: none;
     border-radius: 8px;
-    background-color: #b51649;
+    background: #dd0d4f;
     color: white;
-    font-family: inherit;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
 
 #discussion-button:hover {
-    background-color: #92113b;
+    background: #92113b;
 }
 
 #community-discussions {
@@ -1835,3 +1832,351 @@ footer .copyright-text {
     text-align: center;
     color: #666674;
 }
+
+
+/* =================================================================*/
+#student-profile {
+    width: 1000px;
+    margin: auto;
+    padding: 10px;
+    color: #0b0f47;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.stu-profile-card,
+.about-student,
+.stu-profile-posts {
+    background: #efc7d507;
+    border: 1px solid #dedde5;
+    border-radius: 16px;
+}
+
+.student-cover img {
+    display: block;
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.stu-profile-content {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 5px 24px;
+    background-color: #efc7d531;
+}
+
+#stu-profile-pic {
+    width: 110px;
+    height: 110px;
+    margin-top: -50px;
+    border: 4px solid white;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+
+
+.stu-profile-info h1,
+.stu-profile-info p {
+    margin: 4px 0;
+}
+
+#stu-profile-status {
+    color: #187239;
+}
+
+#student-profile-message,
+#edit-profile {
+    position: relative;
+    padding: 10px 20px;
+    border: 0;
+    border-radius: 8px;
+    background: #c41451;
+    color: white;
+    cursor: pointer;
+    margin-left: auto;
+
+}
+
+.stu-profile-details {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.about-student,
+.stu-profile-posts {
+    padding: 20px;
+}
+
+.stu-profile-details h2 {
+    margin-top: 0;
+}
+
+#stu-no-posts {
+    text-align: center;
+    color: #626273;
+}
+
+
+
+/* ============================================================ */
+
+#logged-in-user{
+    position: relative;
+    margin: 0 0 0 50px;
+    top: 10px;
+
+}
+#profile-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: #cf074d;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+#profile-button:hover {
+    background: #f9aec688;
+    border-radius: 10px;
+}
+
+#user-picture {
+    width: 50px;
+    height: 55px;
+    object-fit: cover;
+}
+
+#profile-dropdown {
+    position: absolute;
+    top: 110%;
+    left: 10%;
+    z-index: 100;
+    width: 150px;
+    height: 100px;
+    padding: 6px;
+    background: white;
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px #0000003c;
+}
+
+#view-user-profile {
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: #001d6c;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 15px;
+    text-align: left;
+    font-weight: 500;
+}
+
+#view-user-profile:hover {
+    background: #fdeeee;
+    width: 95%;
+    border-radius: 6px;
+
+}
+
+
+/* =========================================== */
+#publish-post {
+    width: 50%;
+    margin: 24px auto 40px;
+}
+
+.publish-post-card {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    min-height: 250px;
+    margin-bottom: 18px;
+    padding: 24px;
+    background: white;
+    color: #080d33;
+    border: 1px solid #ecd5de;
+    border-top: 3px solid #fa2460;
+    border-radius: 16px;
+    overflow-wrap: anywhere;
+}
+
+.post-community-option {
+    display: inline-block;
+    padding: 5px 12px;
+    background: #efe5fa;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+.publish-post-card .post-question {
+    margin: 16px 0 8px;
+    font-size: 24px;
+}
+
+.publish-post-card .post-description {
+    margin: 0 0 20px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.post-engagement {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-top: 2px;
+}
+
+.post-engagement button {
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: #596078;
+    font-family:Arial, Helvetica, sans-serif;
+    font-size: 20px;
+}
+
+
+
+
+.campus-recources-grid {
+    display: flex;
+    gap: 45px;
+    width: 95%;
+    margin: 40px auto;
+}
+
+.campus-weather-card,
+.campus-book-card {
+    padding: 24px;
+    background: rgba(252, 241, 241, 0.438);
+    color: #090b1a;
+    border: 1px solid #dad9d95a;
+    border-top: 4px solid #ed1859;
+    border-top-right-radius: 10px;
+}
+
+.campus-weather-card {
+    flex: 1;
+    text-align: center;
+}
+
+.campus-book-card {
+    flex: 2;
+}
+
+.campus-weather-card h2,
+.campus-book-card h2 {
+    margin: 0 0 12px;
+    font-size: 30px;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.weather-location {
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #6f6a56;
+    font-size: 20px;
+}
+
+.weather-icon {
+    display: block;
+    font-size: 45px;
+    color: #b66a00;
+}
+
+#weather-temperature {
+    margin: 10px;
+    font-size: 42px;
+    font-weight: bold;
+}
+
+#weather-status {
+    display: inline-block;
+    margin: 0;
+    padding: 13px 30px;
+    background: #e41073;
+    color: #f5f3ff;
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.campus-book-card label {
+    font-weight: bold;
+    font-size: 22px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #b66a00;
+}
+
+.book-search-bar {
+    margin-top: 10px;
+}
+
+#book-search {
+    box-sizing: border-box;
+    width: 70%;
+    padding: 15px;
+    border: 1px solid #f1d0dc9f;
+    border-radius: 8px;
+}
+
+.search-book{
+  position: relative;
+  top: 3px;
+  left: 13%;
+  background-color: #f42d63;
+  width: 120px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 17px;
+  color: #f4f1f1;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+.search-book:hover {
+  transform: translateY(-1px);
+  background-color: #b66a00;  
+}
+
+
+#book-results li {
+    margin-bottom: 5px;
+    padding: 14px 16px;
+    background: #efe5fa;
+    border-radius: 10px;
+    list-style: none;
+    width: 100%;
+    margin-left: -35px;
+}
+
+.book-icon{
+    position: relative;
+    top: 4px;
+    color: #b66a00;
+}
+#book-results li span {
+    font-weight: bold;
+    font-size: 25px;
+    margin-right: 10px;
+    font-family:'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+}
+
+#book-results li p {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 10px;
+    color: #726b6e;
+    font-size: 18px;
+}
+

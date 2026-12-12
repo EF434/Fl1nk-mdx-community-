@@ -1,0 +1,15 @@
+# Node.js dependencies
+node_modules/
+
+# Environment variables and credentials
+.env
+
+# User-uploaded files
+uploads/
+
+# Log files
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
