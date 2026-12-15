@@ -838,8 +838,7 @@ footer .copyright-text {
     top: 3px;
 }
 
-.feed-content p,
-.communities-text{
+.feed-content p{
     font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     color: #0a0a0b;
     position: relative;
@@ -1037,6 +1036,7 @@ footer .copyright-text {
     gap: 10px;
     margin-top: auto;
     font-size: 15px;
+    flex-wrap: wrap;
 }
 
 .community-bottom button {
@@ -1618,7 +1618,7 @@ footer .copyright-text {
 
 #feed-comunity {
     position: relative;
-    left: 270px;
+    left: auto;
     background-color: white;
     color: #14113d;
     border: 1px solid #ccc8dd;
@@ -1889,7 +1889,8 @@ footer .copyright-text {
 }
 
 #student-profile-message,
-#edit-profile {
+#edit-profile,
+#follow-profile {
     position: relative;
     padding: 10px 20px;
     border: 0;
@@ -2180,3 +2181,32 @@ footer .copyright-text {
     font-size: 18px;
 }
 
+.show-comments{
+    position: relative;
+    padding: 20px;
+    background-color: #f4f1f1;
+    width: 20px;
+}
+
+.post-error{
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 10px;
+    
+}
+
+
+#post-search {
+    padding: 8px 12px;
+    border: 1px solid #ccc8dd;
+    border-radius: 8px;
+    max-width: 100%;
+}
+
+.post-image,
+.post-video {
+    max-width: 100%;
+}
+
+.community-item[hidden] {
+    display: none;
+}
