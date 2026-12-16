@@ -23,8 +23,6 @@ const community_image = document.getElementById("community-page-img");
 const community_category = document.getElementById("community-category");
 const community_members = document.getElementById("community-members");
 
-// Get feed tabs
-const feedTabs = document.querySelectorAll(".feed-tabs .feed-tab");
 
 // Get create post elements
 const post_popup = document.getElementById("post-popup");
@@ -52,32 +50,69 @@ const community_status = document.getElementById('membership-status');
 const post_community = document.getElementById('post-community');
 const feed_community = document.getElementById('feed-comunity');
 
+// get the communit names
+const community_names = {};
+for (const option of post_community.options) {
+    community_names[option.value] = option.text;
+}
+
 // get profile info and registertaion
 const profile_form = document.getElementById("profile-setup-form");
 
-// Get profile elements
+// get the profile elements
 const profileButton = document.getElementById("profile-button");
 const profileDropdown = document.getElementById("profile-dropdown");
-const viewMyProfile = document.getElementById("view-user-profile");
+const view_your_profile = document.getElementById("view-user-profile");
 const classmateList = document.querySelector(".student-cards");
 const profileBackButton = document.getElementById("back-to-classmates");
+const profile_status = document.getElementById("stu-profile-status");
 
-// Get post elements
-const publishedPosts = document.getElementById("publish-post");
+// get the post elements
+const published_posts = document.getElementById("publish-post");
 const postFeedback = document.getElementById("post-feedback");
-const postSearch = document.getElementById("post-search");
 const cardLayout = document.querySelector("#post-card-layout .publish-post-card");
 
-// Get profile posts
+// getting the profile posts
 const myPosts = document.getElementById("my-posts");
 const noPosts = document.getElementById("stu-no-posts");
 
-// Store post information
-let discussionCode = "";
-let feedView = "all";
-let latestRequest = 0;
+// get the classmate page elements
+const studentFilters = document.getElementById("classmate-filters");
+const studentSearch = document.getElementById("student-search");
+const studentCount = document.getElementById("students-count");
+const studentTemplate = document.getElementById("complete-student-card");
+const followProfile = document.getElementById("follow-profile");
 
-// Store student information
+// retrive the registeration for elements
+const registerForm = document.getElementById('register-form');
+const registerFeedback = document.getElementById('success-message');
+const profileFeedback = document.getElementById("profile-feedback");
+let registration_data;
+const registration_photo = document.getElementById('profile-image');
+const backToRegistration = document.getElementById('back-to-registration');
+
+// notification feature elements
+const notifications = document.getElementById("notifications");
+const request_list = document.getElementById("request-list");
+const request_template = document.getElementById("request-template");
+const no_requests = document.getElementById("no-requests");
+
+// get campus resources elements
+const weather_temperature = document.getElementById("weather-temperature");
+const weather_status = document.getElementById("weather-status");
+const book_search = document.getElementById("book-search");
+const search_book = document.querySelector(".search-book");
+const book_results = document.getElementById("book-results");
+const book_template = document.getElementById("book-template");
+
+// save selected student and filters
+let selectedStudent = null;
+let appliedFilters = new URLSearchParams();
+
+// store the post information
+let discussionCode = "";
+
+// save student information
 let signedInStudent = null;
 let profileReturnPage = "home";
 
@@ -100,18 +135,23 @@ function switch_page(page_id){
     }
     else if (page_id === 'community-section') {
         show_community_info();
-        loadPosts('discussion');
+        load_posts('discussion');
     }
     
     else if (page_id === "create-post") {
-        loadPosts();
+        load_posts();
     }
 
     else if (page_id === "program") {
         search_users();
     }
 
-    document.querySelector(".nav-links").hidden = page_id !== "home";
+    else if (page_id === "campus-resources") {
+        load_weather();
+    }
+    
+    // hide dashbaord from home page
+    document.querySelector(".navbar-links").hidden = page_id === "home"; 
 }
 
 // switch the pages when the button is clicked
@@ -313,11 +353,15 @@ function show_community_info() {
     join_leave_community(join_or_leave_button, active_community);
 }
 
-// Search and filter communities
+//////////////////////
+// community filters
+//////////////////////
+
+// search and filter the  communities
 community_search.oninput = display_communities;
 category_filter.onchange = display_communities;
 
-// Prevent page refresh
+// prevent page refresh
 community_form.onsubmit = function (event) {
     event.preventDefault();
 };
@@ -326,7 +370,6 @@ community_form.onsubmit = function (event) {
 community_form.onreset = function () {
     community_search.value = "";
     category_filter.value = "";
-
     display_communities();
 };
 
@@ -336,18 +379,22 @@ joined_tab.onclick = function () {
     display_communities();
 };
 
-// Display communites and retun back to page
+// show available  communites
 discover_tab.onclick = function () {
     joined_only = false;
     display_communities();
 };
 
 back_to_communities.onclick = function () {
-    switch_page("feed");
+    switch_page("feed"); 
 };
 
+/////////////////////////
+// community discussion
+/////////////////////////
 
-// Open create discussion form
+
+// open and create discussion form
 discussion_button.onclick = function () {
 
     discussionCode = active_community.code;
@@ -359,207 +406,151 @@ discussion_button.onclick = function () {
     post_popup.hidden = false;
 };
 
-
-// Search posts
-postSearch.oninput = function () {
-    loadPosts();
-};
-
-// Display selected feed
-function selectFeed(view) {
-
-    feedView = view;
-
-    feedTabs[0].classList.toggle("active", view === "following");
-    feedTabs[1].classList.toggle("active", view === "all");
-}
-
-// Display posts from followed students
-feedTabs[0].onclick = function () {
-    selectFeed("following");
-    loadPosts();
-};
-
-// Display all posts
-feedTabs[1].onclick = function () {
-    selectFeed("all");
-    loadPosts();
-};
-
-// Filter posts by community
+// filter posts based on community
 feed_community.onchange = function () {
-    loadPosts();
+    load_posts();
 };
 
-// Display post information
-function createPostCard(post, view, openComments) {
+// show the post content
+function create_post_card(post, view) {
 
     const card = cardLayout.cloneNode(true);
+    const author = post.author;
 
-    // Display author information
-    if (post.author) {
+    // display the author information
+    if (author) {
+        card.querySelector(".author-name").textContent = author.name;
+        card.querySelector(".author-handle").textContent = author.username;
 
-        card.querySelector(".author-name").textContent = post.author.name;
-
-        if (post.author.username) {
-            card.querySelector(".author-handle").textContent =
-                "@" + post.author.username;
-        }
-
-        if (post.author.profile_image) {
-            card.querySelector(".author-photo").src = post.author.profile_image;
+        if (author.profile_image) {
+            card.querySelector(".author-photo").src = author.profile_image;
         }
     }
 
-    // Display date and time
+    // show the post date and time
     const date = new Date(post.createdAt);
-
     card.querySelector("time").textContent = date.toLocaleString("en-GB");
 
-    // Display community name
-    let community_name = post.community;
-
-    for (const option of post_community.options) {
-
-        if (option.value === post.community) {
-            community_name = option.textContent.trim();
-            break;
-        }
-    }
-
-    card.querySelector(".post-community-option").textContent = community_name;
-
+    // show the post details
+    card.querySelector(".post-community-option").textContent = community_names[post.community];
     card.querySelector(".post-question").textContent = post.question;
     card.querySelector(".post-description").textContent = post.description;
 
-    // Display uploaded media
+    // show an image or video
     if (post.media) {
         display_media(card, post.media);
     }
 
-    // Display post buttons and comments
-    follow_author(card, post, view);
+    // show likes and comments
     like_post(card, post, view);
-    display_comments(card, post, openComments);
+    display_comments(card, post);
     add_comment(card, post, view);
 
     return card;
 }
-
-// Display uploaded photos and videos
+// show the uploaded photos and videos
 function display_media(card, media) {
 
-    let file;
-
-    if (media.kind === "image") {
-        file = card.querySelector(".post-image");
-    }
-    else {
-        file = card.querySelector(".post-video");
-    }
-
+    const file = card.querySelector(".post-" + media.kind);
     file.src = media.url;
     file.hidden = false;
 }
 
-// Follow or unfollow post author
-function follow_author(card, post, view) {
+/////////////////////////////
+// get the follow requests
+/////////////////////////////
+async function load_requests() {
 
-    const button = card.querySelector(".follow-author");
+    const response = await fetch("/M01041173/requests");
 
-    // Hide follow button on own posts
-    if (post.mine) {
-        button.hidden = true;
+    if (!response.ok) {
         return;
     }
 
-    // Hide follow button on student profile
-    if (view === "student") {
-        button.hidden = true;
-        return;
+    const requests = await response.json();
+
+    // clear out the previous requests
+    request_list.replaceChildren();
+    no_requests.hidden = requests.length > 0; // show message
+
+    // display each follow request
+    for (const student of requests) {
+
+        const card = request_template.content.cloneNode(true);
+        card.querySelector(".request-name").textContent = student.name;
+
+        // accept the follow request
+        card.querySelector(".accept-request").onclick = async function () {
+
+            const url = "/M01041173/requests/" + student._id;
+            const result = await fetch(url, {method: "POST"});
+
+            if (result.ok) {
+                load_requests();
+            }
+        };
+
+        request_list.appendChild(card);
     }
-
-    if (!post.author) {
-        button.hidden = true;
-        return;
-    }
-
-    let request_method = "POST";
-
-    // Check following status
-    if (post.following) {
-        button.textContent = "Unfollow";
-        request_method = "DELETE";
-    }
-
-    // Follow or unfollow student
-    button.onclick = function () {
-
-        const url = "/M01041173/following/" + post.userId;
-
-        update_post(card, post, view, url, request_method);
-    };
 }
 
-// Like or unlike a post
+// ppen the notification bell
+notifications.ontoggle = function () {
+    if (notifications.open) {
+        load_requests();
+    }
+};
+
+// Like or unlike a post function
 function like_post(card, post, view) {
 
     const button = card.querySelector(".like-post");
 
-    // Display number of likes
+    // show the number of likes
     card.querySelector(".like-count").textContent = post.likeCount;
 
     let request_method = "POST";
 
-    // Check if student already liked the post
+    // check if student already liked the post
     if (post.liked) {
-
         button.classList.add("liked");
-        card.querySelector(".like-label").textContent = "Liked";
-
         request_method = "DELETE";
     }
 
-    // Like or unlike post
+    // send the like or unlike request
     button.onclick = function () {
 
         const url = "/M01041173/contents/" + post._id + "/likes";
-
-        update_post(card, post, view, url, request_method);
+        update_post(card, view, url, request_method);
     };
 }
 
-// Display post comments
-function display_comments(card, post, openComments) {
+// display the post comments
+function display_comments(card, post) {
 
     const comments = card.querySelector(".post-comments");
-    const button = card.querySelector(".show-comments");
     const list = card.querySelector(".comment-list");
     const template = document.getElementById("comment-template");
 
-    // Display comment count
+    // show the number of comments
     card.querySelector(".comment-count").textContent = post.comments.length;
 
-    comments.hidden = !openComments;
-
-    // Show or hide comments
-    button.onclick = function () {
+    // display or hide the comments
+    card.querySelector(".show-comments").onclick = function () {
         comments.hidden = !comments.hidden;
     };
 
-    // Display each comment
+    // show each comment
     for (const comment of post.comments) {
 
-        const item = template.content.firstElementChild.cloneNode(true);
-
+        const item = template.content.cloneNode(true);
         item.querySelector(".comment-name").textContent = comment.name;
         item.querySelector(".comment-text").textContent = comment.text;
-
         list.appendChild(item);
     }
 }
 
-// Add a comment
+// add a comment
 function add_comment(card, post, view) {
 
     const form = card.querySelector(".comment-form");
@@ -568,87 +559,64 @@ function add_comment(card, post, view) {
 
         event.preventDefault();
 
+        // get the comment text
         const text = form.querySelector("input").value.trim();
 
-        if (text === "") {
+        if (!text) {
             return;
         }
 
-        const comment = {
-            text: text
-        };
-
+        // send the comment text
         const url = "/M01041173/contents/" + post._id + "/comments";
 
-        update_post(card, post, view, url, "POST", comment);
+        update_post(card, view, url, "POST", {text: text});
     };
 }
 
-// Send updates to the server
-async function update_post(card, post, view, url, method, data) {
+// update the post and send it
+async function update_post(card, view, url, method, data) {
 
-    const feedback = card.querySelector(".post-error");
+    const options = {method: method};
 
-    const options = {
-        method: method
-    };
-
-    // Send comment information
+    // add the comment if given
     if (data) {
         options.headers = {"Content-Type": "application/json"};
         options.body = JSON.stringify(data);
     }
 
-    try {
-        const response = await fetch(url, options);
+    // sending request to server
+    const response = await fetch(url, options);
 
-        if (!response.ok) {
-            feedback.textContent = "Could not update post.";
-            return;
-        }
-
-        // Reload posts
-        const comments = card.querySelector(".post-comments");
-
-        if (comments.hidden) {
-            loadPosts(view);
-        }
-        else {
-            loadPosts(view, post._id);
-        }
-
-    } catch (error) {
-        feedback.textContent = "Could not connect to the server.";
+    if (!response.ok) {
+        card.querySelector(".post-error").textContent = "Could not update post.";
+        return;
     }
+
+    // refresh posts
+    load_posts(view);
 }
 
-// Get filters for displaying posts
+
+// Filter the posts based on the selected page
 function post_filters(view) {
 
     const filters = new URLSearchParams();
 
     filters.set("view", view);
 
-    // Display selected student's posts
+    // display posts for selected classmate
     if (view === "student") {
         filters.set("studentId", selectedStudent);
     }
 
-    // Display community discussions
-    else if (view === "discussion") {
+    // display posts for community discussions
+    if (view === "discussion") {
         filters.set("view", "all");
         filters.set("community", active_community.code);
     }
 
-    // Search and filter feed posts
-    else if (view !== "mine") {
-
-        const search = postSearch.value.trim();
-
-        if (search) {
-            filters.set("q", search);
-        }
-
+    // filter following posts by community
+    if (view === "following") {
         if (feed_community.value !== "all") {
             filters.set("community", feed_community.value);
         }
@@ -657,333 +625,324 @@ function post_filters(view) {
     return filters;
 }
 
-// Get posts from the server
-async function loadPosts(view = feedView, openId = null) {
+// get the posts and display them
+async function load_posts(view) {
 
-    let list = publishedPosts;
+    if (!view) {
+        view = "following";
+    }
 
-    // Select where to display posts
-    if (view === "mine") {
+    let list = published_posts;
+
+    // choose where to display the osts
+    if (["mine", "student"].includes(view)) {
         list = myPosts;
     }
 
-    if (view === "student") {
-        list = myPosts;
-    }
-
-    if (view === "discussion") {
+    else if (view === "discussion") {
         list = discussion_posts;
     }
 
-    const filters = post_filters(view);
+    // get the posts 
+    const response = await fetch("/M01041173/contents?" + post_filters(view));
 
-    latestRequest++;
-    const request = latestRequest;
+    if (!response.ok) {
+        list.textContent = "Error! could not load posts.";
+        return;
+    }
 
-    try {
-        const response = await fetch("/M01041173/contents?" + filters);
+    const posts = await response.json();
 
-        const posts = await response.json();
+    // Clear previous posts
+    list.replaceChildren();
 
-        if (request !== latestRequest) {
-            return;
-        }
+    // show no posts message
+    if (list === myPosts) {
+        noPosts.hidden = posts.length > 0;
+    }
 
-        if (!response.ok) {
-            list.textContent = "Could not load posts.";
-            return;
-        }
-
-        // Clear previous posts
-        list.replaceChildren();
-
-        // Check if student has any posts
-        if (list === myPosts) {
-            noPosts.hidden = posts.length > 0;
-        }
-
-        // Display posts
-        for (const post of posts) {
-
-            const card = createPostCard(post, view, post._id === openId);
-
-            list.appendChild(card);
-        }
-
-    } catch (error) {
-        if (request === latestRequest) {
-            list.textContent = "Could not load posts.";
-        }
+    // display the posts
+    for (const post of posts) {
+        const card = create_post_card(post, view);
+        list.appendChild(card);
     }
 }
 
 
+////////////////////////////////
+// Uploading image functions
+////////////////////////////////
 
-// Put the file in FormData and send it to Express
+// show preview of registration picture
+registration_photo.onchange = function () {
+
+    const photo = registration_photo.files[0]; // get pic
+
+    // display the picture
+    if (photo) {
+        const image = URL.createObjectURL(photo);
+
+        document.getElementById("profile-pic").src = image;
+        document.getElementById("user-pic").src = image;
+    }
+};
+
+// show preview of post picture
+media_input_button.onchange = function () {
+
+    // get the image
+    const photo = media_input_button.files[0];
+    const preview = document.getElementById("post-preview");
+
+    preview.hidden = true;
+
+    // show the image
+    if (photo) {
+        if (photo.type.startsWith("image/")) {
+            preview.src = URL.createObjectURL(photo);
+            preview.hidden = false;
+        }
+    }
+};
+
+// hide preview image when post form resets
+post_form.onreset = function () {
+    document.getElementById("post-preview").hidden = true;
+};
+
+
+// upload the image or video
 async function uploadMedia(file) {
-    const formData = new FormData();
-    formData.append('media', file);
 
+    // add the file
+    const form_data = new FormData();
+    form_data.append('media', file);
+
+    // send the file to server
     const response = await fetch('/M01041173/upload', {
         method: 'POST',
-        body: formData
+        body: form_data
     });
 
+    // getting server response
     const result = await response.json();
+
+    // looking for errors
     if (!response.ok) {
         throw new Error(result.error);
     }
     return result.url;
 }
 
-post_form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    postFeedback.textContent = '';
+////////////////////////////////////////////////
+//   Create a post or a community discussion
+////////////////////////////////////////////////
+post_form.onsubmit = async function (event) {
 
+    event.preventDefault();
+
+    // gettting the post information
     const post = {
         community: post_community.value,
-        question: document.getElementById('post-question').value.trim(),
-        description: document.getElementById('post-description').value,
+        question: document.getElementById("post-question").value,
+        description: document.getElementById("post-description").value
     };
 
-    if (!post.question) {
-        postFeedback.textContent = 'Please enter a question.';
-        return;
-    }
+    // clear out old messages
+    postFeedback.textContent = "";
 
-    const submit = post_form.querySelector('button[type="submit"]');
-    if (submit.disabled) return;
-    submit.disabled = true;
-    cancel_post_button.disabled = true;
-    postFeedback.textContent = 'Publishing...';
     try {
+
+        // Upload an image or a video
         const file = media_input_button.files[0];
 
         if (file) {
-            try {
-                post.mediaUrl = await uploadMedia(file);
-            } catch (error) {
-                postFeedback.textContent = error.message;
-                return;
-            }
+            post.mediaUrl = await uploadMedia(file);
         }
 
-        const response = await fetch('/M01041173/contents', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+        // send the post to the server
+        const response = await fetch("/M01041173/contents", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
             body: JSON.stringify(post)
         });
 
+        // display an error message
         if (!response.ok) {
-            const result = await response.json().catch(() => null);
-            postFeedback.textContent = result?.error
-                ?? `Saving the post failed (HTTP ${response.status}).`;
+            const result = await response.json();
+            postFeedback.textContent = result.error;
             return;
         }
 
+        // clear the form and close popup
         post_form.reset();
         post_popup.hidden = true;
-        post_community  .disabled = false;
+        post_community.disabled = false;
+
+        // refresh the posts after publishing it
         if (discussionCode) {
-            discussionCode = '';
-            await loadPosts('discussion');
-        } else {
-            postSearch.value = '';
-            selectFeed('all');
-            feed_community.value = 'all';
-            await loadPosts();
+            discussionCode = "";
+            load_posts("discussion");
         }
-    } catch {
-        postFeedback.textContent = 'Could not publish the post. Please try again.';
-    } finally {
-        submit.disabled = false;
-        cancel_post_button.disabled = false;
-    }
-});
-
-
-const registerForm = document.getElementById('register-form');
-const registerFeedback = document.getElementById('success-message');
-let registration_data;
-const registrationPhoto = document.getElementById('profile-image');
-const backToRegistration = document.getElementById('back-to-registration');
-const profileFeedback = document.getElementById('profile-feedback');
-let previewUrl;
-
-function previewPhoto() {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    previewUrl = '';
-    const photo = registrationPhoto.files[0];
-    let image = '/images/default_pic.png';
-    if (photo) {
-        if (photo.type.startsWith('image/')) {
-            previewUrl = URL.createObjectURL(photo);
-            image = previewUrl;
+        else {
+            load_posts();
         }
-    }
-    document.getElementById('profile-pic').src = image;
-    document.getElementById('user-pic').src = image;
-}
 
-registrationPhoto.onchange = previewPhoto;
-backToRegistration.onclick = function () {
-    registration_data = null;
-    profileFeedback.textContent = '';
-    profile_setup_page.hidden = true;
-    login_register_page.hidden = false;
-    form_checkbox.checked = false;
+    } catch (error) {
+        postFeedback.textContent = error.message;
+    }
 };
 
-registerForm.addEventListener('submit', async (event) => {
+// go back to registration form
+backToRegistration.onclick = function () {
+
+    registration_data = null;
+    profileFeedback.textContent = "";
+
+    form_checkbox.checked = false;
+    display_page("login");
+};
+
+// retrive the registered users info
+registerForm.onsubmit = function (event) {
+
     event.preventDefault();
 
+    // get the passords
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
 
-    const user = {
-        name: document.getElementById('fullname').value.trim(),
-        username: document.getElementById('register-username').value.trim(),
-        email: document.getElementById('email').value.trim().toLowerCase(),
-        password: document.getElementById('password').value,
-        dob: document.getElementById('user_dob').value,
-        phone: document.getElementById('phone-number').value.replace(/\s/g, '')
-    };
-
-    const confirmPassword = document.getElementById('confirm-password').value;
-
-    // Check if passwords match
-    if (confirmPassword !== user.password) {
-        registerFeedback.textContent = "Passwords do not match.";
+    //  ensure both passowrds match
+    if (password !== confirmPassword) {
+        registerFeedback.textContent = "Invalid! passwords do not match.";
         return;
     }
-    // Store registration details temporarily
-    registration_data = user;
-    profileFeedback.textContent = '';
-    document.getElementById('username').textContent = user.username;
 
-    // Display complete profile page
-    showProfileSetup();
-
-});
-
-
-document.getElementById('login-form').addEventListener('submit', async (event) => {
-    event.preventDefault();
-
-    const feedback = document.getElementById('loginFeedback');
-    const credentials = {
-        email: document.getElementById('loginEmail').value,
-        password: document.getElementById('login-password').value
+    // store the registration info temporarily
+    registration_data = {
+        name: document.getElementById("fullname").value.trim(),
+        username: document.getElementById("register-username").value.trim(),
+        email: document.getElementById("email").value.trim().toLowerCase(),
+        password: password,
+        dob: document.getElementById("user_dob").value,
+        phone: document.getElementById("phone-number").value.replace(/\s/g, "")
     };
 
-    try {
-        const response = await fetch('/M01041173/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(credentials)
-        });
+    display_page("profile");
+};
 
-        const result = await response.json();
+//////////////////////////////////
+// Send Login details to server
+//////////////////////////////////
+document.getElementById("login-form").onsubmit = async function (event) {
 
-        feedback.textContent = result.error ?? '';
+    event.preventDefault();
 
-        if (response.ok) {
-            showSignedInView(true);
-        }
-    } catch {
-        feedback.textContent = 'Could not log in. Please try again.';
+    // get the login details
+    const data = {
+        email: document.getElementById("loginEmail").value,
+        password: document.getElementById("login-password").value
+    };
+
+    // sending the login details to server
+    const response = await fetch("/M01041173/login", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    const result = await response.json();
+
+    // checking the login status
+    if (result.login) {
+        display_page("home");
     }
+    
+    else {
+        document.getElementById("loginFeedback").textContent = result.error;
+    }
+};
 
-});
 
-// Display pages based on login status
-function showSignedInView(signedIn) {
+// Display the pages depending on login status
+function display_page(page) {
 
-    home_view.hidden = !signedIn;
-    login_register_page.hidden = signedIn;
-    profile_setup_page.hidden = true;
+    home_view.hidden = page !== "home";
+    login_register_page.hidden = page !== "login";
+    profile_setup_page.hidden = page !== "profile";
 
-    // Display homepage after login
-    if (signedIn) {
+    // redirect homepage after login
+    if (page === "home") {
         switch_page("home");
         load_user_profile();
     }
 }
-
-function showProfileSetup() {
-home_view.hidden = true;
-login_register_page.hidden = true;
-profile_setup_page.hidden = false;
-}
-
+/////////////////////////////////////////
+// Check if student is already in session
+/////////////////////////////////////////
 async function checkLogin() {
-try {
-const response = await fetch('/M01041173/login');
 
-    if (!response.ok) {
-        throw new Error('Could not check login status.');
-    }
-
+    const response = await fetch("/M01041173/login");
     const result = await response.json();
 
+    if (profile_setup_page.hidden) {
 
-    if (profile_setup_page.hidden) showSignedInView(result.loggedIn);
-} catch {
-    showSignedInView(false);
+        if (result.login) {
+            display_page("home");
+        }
+        else {
+            display_page("login");
+        }
+    }
 }
 
-}
-
-// Logout student
+////////////////////
+// Logout the user
+////////////////////
 document.getElementById("logout-button").onclick = async function () {
 
     const response = await fetch("/M01041173/login", {method: "DELETE"});
 
-    if (response.ok) {
-
-        signedInStudent = null;
-        profileDropdown.hidden = true;
-        post_popup.hidden = true;
-        post_form.reset();
-
-        document.getElementById("login-form").reset();
-
-        form_checkbox.checked = true;
-        showSignedInView(false);
+    if (!response.ok) {
+        return;
     }
-    else {
-        document.getElementById("logout-feedback").textContent =
-            "Could not log out.";
-    }
+
+    // clear the student information
+    signedInStudent = null;
+    profileDropdown.hidden = true;
+
+    // clear the notifications
+    notifications.open = false;
+    request_list.replaceChildren();
+
+    // reset the post form
+    post_popup.hidden = true;
+    post_form.reset();
+
+    // redirect back to login page
+    document.getElementById("login-form").reset();
+    form_checkbox.checked = true;
+    display_page("login");
 };
 
-// Display logged in student information
-function setSignedInStudent(student) {
-
-    signedInStudent = student;
-
-    document.getElementById("profile-username").textContent = student.username;
-    document.getElementById("user-picture").src = student.photo;
-    document.getElementById("logged-in-user").hidden = false;
-}
-
+///////////////////////////////
 // Display student profile
+///////////////////////////////
 function showStudentProfile(student) {
 
-    // Display student information
-    document.getElementById("stu-profile-pic").src = student.photo;
-    document.getElementById("stu-profile-name").textContent = student.name;
-    document.getElementById("stu-profile-programme").textContent = student.programme;
-    document.getElementById("stu-profile-year-campus").textContent = student.yearCampus;
-    document.getElementById("student-bio").textContent = student.bio;
+        // display the info
+        document.getElementById("stu-profile-pic").src = student.photo;
+        document.getElementById("stu-profile-name").textContent = student.name;
+        document.getElementById("stu-profile-programme").textContent = student.programme;
+        document.getElementById("stu-profile-year-campus").textContent = student.yearCampus;
+        document.getElementById("student-bio").textContent = student.bio;
+        document.getElementById("student-interests").textContent = student.interests;
 
-    // Display student interests
-    document.getElementById("student-interests").textContent = student.interests;
-
-    // Open profile page
-    switch_page("student-profile");
-}
+        switch_page("student-profile");
+    }
 
 
-// Get student information for profile and classmates
+// get students info for profile and classmates
 function studentDetails(user) {
 
     const profile = user.profile;
@@ -991,6 +950,7 @@ function studentDetails(user) {
     return {
         id: user._id,
         following: user.following,
+        requested: user.requested,
         name: user.name,
         username: user.username,
         photo: user.profile_image,
@@ -1001,93 +961,78 @@ function studentDetails(user) {
     };
 }
 
-// Get the logged in student's details from Express
+//////////////////////////////////////
+// Get the logged in student's info
+//////////////////////////////////////
 async function load_user_profile() {
-    const feedback = document.getElementById('logout-feedback');
-    feedback.textContent = '';
 
-    try {
-        const response = await fetch('/M01041173/profile');
-        const user = await response.json();
-        if (home_view.hidden) return;
-        if (!response.ok) {
-            feedback.textContent = user.error;
-            return;
-        }
+    // get profile informatiom
+    const response = await fetch("/M01041173/profile");
+    const user = await response.json();
 
-        setSignedInStudent(studentDetails(user));
-    } catch (error) {
-        feedback.textContent = 'Could not load your profile. Please refresh.';
+    if (home_view.hidden) {
+        return;
     }
+
+    if (!response.ok) {
+        return;
+    }
+
+    // store student info
+    signedInStudent = studentDetails(user);
+
+
+    // display username and profile pic
+    document.getElementById("profile-username").textContent = signedInStudent.username;
+    document.getElementById("user-picture").src = signedInStudent.photo;
+    document.getElementById("logged-in-user").hidden = false;
 }
 
-// Open or close profile dropdown
+// open or close the profile dropdown
 profileButton.onclick = function () {
     profileDropdown.hidden = !profileDropdown.hidden;
 };
 
-// Show the signed-in student's profile.
-viewMyProfile.addEventListener('click', function () {
-    if (!signedInStudent) return;
+/////////////////////////////////////
+// Display logged in user profile
+/////////////////////////////////////
+view_your_profile.onclick = function () {
 
-    const currentPage = document.querySelector('#home-view .page:not([hidden])');
-
-    if (currentPage) {
-        if (currentPage.id !== 'student-profile') profileReturnPage = currentPage.id;
+    if (!signedInStudent) {
+        return;
     }
 
+    // Close profile dropdown and hide follow button
     profileDropdown.hidden = true;
-    profileBackButton.textContent = 'Back';
-    document.getElementById('follow-profile').hidden = true;
+    followProfile.hidden = true;
 
+    // redirect back to homepage
+    profileReturnPage = "home";
     selectedStudent = null;
+
+    // display the profile info
     showStudentProfile(signedInStudent);
+
+    // display their posts
     myPosts.replaceChildren();
     noPosts.hidden = true;
-    loadPosts('mine');
-});
+    load_posts("mine");
+};
 
-// Use the same programme, campus and interest values as the registration form
-const studentFilters = document.getElementById('classmate-filters');
-const studentSearch = document.getElementById('student-search');
-const studentCount = document.getElementById('students-count');
-const studentTemplate = document.getElementById('complete-student-card');
-const followProfile = document.getElementById('follow-profile');
-let selectedStudent = null;
-let appliedFilters = new URLSearchParams();
-
-function copyOptions(source, target) {
-    const options = document.getElementById(source).options;
-    for (let i = 1; i < options.length; i++) {
-        const option = options[i];
-        document.getElementById(target).add(new Option(option.textContent.trim(), option.value));
-    }
-}
-
-copyOptions('students-program', 'filter-programme');
-copyOptions('student-campus', 'filter-campus');
-
-for (const input of document.querySelectorAll('#profile-setup-form input[name="hobbies"]')) {
-    const label = document.createElement('label');
-    const check = document.createElement('input');
-    check.type = 'checkbox';
-    check.name = 'interest';
-    check.value = input.value;
-    label.append(check, ' ' + input.parentElement.textContent.trim());
-    document.getElementById('filter-interests').appendChild(label);
-}
-
-// Apply student filters
+///////////////////////////////////////////
+// Filter the students from sidebar
+///////////////////////////////////////////
 studentFilters.onsubmit = function (event) {
 
     event.preventDefault();
 
-    appliedFilters = new URLSearchParams(new FormData(studentFilters));
+    const fields = new FormData(studentFilters);
+    appliedFilters = new URLSearchParams(fields);
 
     search_users();
 };
 
-// Reset student filters
+// reset the student filters
 studentFilters.onreset = function () {
 
     studentSearch.value = "";
@@ -1096,128 +1041,132 @@ studentFilters.onreset = function () {
     search_users();
 };
 
-// Search students as the user types
 studentSearch.oninput = search_users;
 
-// Search and filter classmates
+// search and filter the classmates
 async function search_users() {
 
-    const filters = new URLSearchParams(appliedFilters);
-
-    filters.set("q", studentSearch.value.trim());
-
-    // Get students from the server
-    const response = await fetch("/M01041173/users?" + filters);
-    const students = await response.json();
+    // search and get mathcing resutls
+    appliedFilters.set("q", studentSearch.value.trim());
+    const response = await fetch("/M01041173/users?" + appliedFilters);
 
     if (!response.ok) {
         studentCount.textContent = "Could not load classmates.";
         return;
     }
 
-    // Clear previous students
-    classmateList.replaceChildren();
+    const students = await response.json();
 
-    // Display number of students
+    // clear previous results and show the student count
+    classmateList.replaceChildren();
     studentCount.textContent = students.length + " students found";
 
-    // Display student cards
+    // display student cards
     for (const user of students) {
         display_student(user);
     }
 }
 
+/////////////////////////////////
 // Display student information
+/////////////////////////////////   
 function display_student(user) {
 
     const student = studentDetails(user);
 
-    const card = studentTemplate.content.firstElementChild.cloneNode(true);
+    // get the student card from html
+    const card = studentTemplate.content.cloneNode(true);
 
-    // Display student details
+    // display the student details
     card.querySelector("img").src = student.photo;
     card.querySelector("h3").textContent = student.name;
-    card.querySelector(".student-handle").textContent = "@" + student.username;
+    card.querySelector(".student-handle").textContent = student.username;
     card.querySelector(".student-course").textContent = student.programme;
     card.querySelector(".student-location").textContent = student.yearCampus;
     card.querySelector(".stu-bio").textContent = student.bio;
+    card.querySelector(".hobbies").textContent = student.interests.join(", ");
 
-    // Display interests
-    card.querySelector(".hobbies").textContent = student.interests;
-
-    // View student profile
+    // view student's profile
     card.querySelector(".view-student-profile").onclick = function () {
-        openStudent(student.id);
+        open_student_profile(student.id);
     };
 
-    // Follow or unfollow student
-    setFollowButton(card.querySelector(".follow-student"), student, studentCount);
+    // Follow or unfollow  a student
+    const button = card.querySelector(".follow-student");
+    follow_profile_button(button, student, studentCount);
 
-    // Add student card to the page
+    // adding student card to the page
     classmateList.appendChild(card);
 }
 
-// Reuse the same follow routes as the feed
-function setFollowButton(button, student, feedback) {
+////////////////////////////////////
+// Follow or unfollow a user
+////////////////////////////////////
+function follow_profile_button(button, student, feedback) {
 
-    let request_method;
+    button.classList.toggle("following", student.following);
+    button.classList.toggle("requested", student.requested);
 
-    // Check if the student is already followed
-    if (student.following) {
-        button.textContent = "Unfollow";
-        request_method = "DELETE";
-    }
-    else {
-        button.textContent = "Follow";
-        request_method = "POST";
-    }
-
-    // Send request to the server
     button.onclick = async function () {
 
         const url = "/M01041173/following/" + student.id;
+        let method = "POST";
 
-        const response = await fetch(url, {
-            method: request_method
-        });
+        if (student.following) {
+            method = "DELETE";
+        }
 
+        if (student.requested) {
+            method = "DELETE";
+        }
+
+        const response = await fetch(url, {method: method});
+
+        // Update following status
         if (response.ok) {
-            student.following = !student.following;
-            setFollowButton(button, student, feedback);
+
+            student.following = false;
+            student.requested = method === "POST";
+
+            button.classList.toggle("following", student.following);
+            button.classList.toggle("requested", student.requested);
         }
         else {
             feedback.hidden = false;
-            feedback.textContent = "Could not update following.";
+            feedback.textContent = "Could not update request.";
         }
     };
 }
 
-// Display selected student's profile
-async function openStudent(id) {
+/////////////////////////////////////////
+// Display the selected user's profile
+/////////////////////////////////////
+async function open_student_profile(id) {
 
-    // Get student information from the server
+    // getting the student's information
     const response = await fetch("/M01041173/users/" + id);
-    const user = await response.json();
 
     if (!response.ok) {
-        studentCount.textContent = "Could not open this profile.";
+        studentCount.textContent = "Error! unable to open this profile.";
         return;
     }
 
-    // Store selected student information
+    const user = await response.json();
     const student = studentDetails(user);
-    selectedStudent = student.id;
+
+    // Store selected student
+    selectedStudent = id;
     profileReturnPage = "program";
 
-    // Display follow button
+    // displaying the follow button
     followProfile.hidden = false;
-    setFollowButton(followProfile, student, document.getElementById("stu-profile-status"));
+    follow_profile_button(followProfile, student, profile_status);
 
-    // Display student profile and posts
+    // display the profile and posts
     showStudentProfile(student);
     myPosts.replaceChildren();
     noPosts.hidden = true;
-    loadPosts("student");
+    load_posts("student");
 }
 
 // Return to previous page
@@ -1229,12 +1178,12 @@ profileBackButton.onclick = function () {
 // Check login status
 checkLogin();
 
-
-// complete the user profile
+////////////////////////////////
+// Setup the user profile
+////////////////////////////////
 profile_form.onsubmit = function (event) {
 
     event.preventDefault();
-
     const fields = new FormData(profile_form);
 
     // Add profile information to registration data
@@ -1249,7 +1198,9 @@ profile_form.onsubmit = function (event) {
     register_user();
 };
 
+////////////////////
 // Register user
+////////////////////
 async function register_user() {
 
     // Upload profile picture
@@ -1259,27 +1210,92 @@ async function register_user() {
         registration_data.profileImageUrl = await uploadMedia(photo);
     }
 
-    // Send user details to the server
+    // send the user details to the server
     const response = await fetch("/M01041173/users", {
         method: "POST",
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify(registration_data)
     });
+ 
 
-    const result = await response.json();
-
-    // Display error message
+    // Display the error message
     if (!response.ok) {
+        const result = await response.json();
         profileFeedback.textContent = result.error;
         return;
     }
 
-    // Clear forms
-    registerForm.reset();
-    profile_form.reset();
+    // Clear the registeration data
     registration_data = null;
 
-    // Display login page
+    // display the login page
     form_checkbox.checked = true;
-    showSignedInView(false);
+    display_page("login");
 }
+
+
+////////////////////////////////
+// Campus resources - weather 
+////////////////////////////////
+
+// display dubai weather
+async function load_weather() {
+
+    const response = await fetch("/M01041173/weather");
+    const weather = await response.json();
+
+    // show the temperature
+    weather_temperature.textContent = weather.temperature + "°C";
+
+    // show the weather condition
+    const weather_condition = weather.code;
+
+    if (weather_condition === 0) {
+        weather_status.textContent = "Clear sky";
+    }
+    else if (weather_condition <= 3) {
+        weather_status.textContent = "Cloudy";
+    }
+    else if (weather_condition <= 48) {
+        weather_status.textContent = "Foggy";
+    }
+    else if (weather_condition <= 67) {
+        weather_status.textContent = "Rainy";
+    }
+    else if (weather_condition <= 77) {
+        weather_status.textContent = "Snow";
+    }
+    else if (weather_condition <= 82) {
+        weather_status.textContent = "Rain showers";
+    }
+    else if (weather_condition <= 86) {
+        weather_status.textContent = "Snow showers";
+    }
+    else {
+        weather_status.textContent = "Thunderstorm";
+    }
+}
+
+// search study books in campus resources
+search_book.onclick = async function () {
+
+    const topic = book_search.value.trim();
+
+    if (!topic) return;
+
+    // get books from server
+    const response = await fetch("/M01041173/books?q=" + encodeURIComponent(topic));
+    const books = await response.json();
+
+    // remove any previous results
+    book_results.replaceChildren();
+
+    // display the book content
+    for (const book of books) {
+
+        const card = book_template.content.cloneNode(true);
+        card.querySelector(".book-title").textContent = book.title;
+        card.querySelector(".book-author").textContent = book.author_name;
+        book_results.appendChild(card);
+    }
+};

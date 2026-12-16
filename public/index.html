@@ -41,6 +41,18 @@
 
             <div class="account-controls">
                 <div id="logged-in-user" hidden>
+
+                    <details id="notifications">
+                        <summary>
+                            <ion-icon name="notifications-outline"></ion-icon>
+                        </summary>
+
+                        <div class="notification-dropdown">
+                            <h3>Follow request</h3>
+                            <p id="no-requests">No new request</p>
+                            <div id="request-list"></div>
+                        </div>
+                    </details>
                     <button id="profile-button" type="button">
                         <img id="user-picture" src="images/default_pic.png" alt="">
                         <span id="profile-username"></span>
@@ -49,14 +61,14 @@
                     <div id="profile-dropdown" hidden>
                         <button id="view-user-profile" type="button">
                             <ion-icon name="person-outline"></ion-icon>
+                            <ion-icon name="chevron-down-outline"></ion-icon>
                             My profile  
                         </button>
                     </div>
                 </div>
 
             <button class="position" id="logout-button" type="button">Log out</button>
-            <p id="logout-feedback" role="status"></p>
-\            
+            <p id="logout-feedback" role="status"></p>      
 
             </div>
             
@@ -130,6 +142,18 @@
                     </div>
                 </div>
             </section>
+            <footer>
+                
+                <!-- Add footer section with icons, redirect user to the social media pages  -->
+                <ul class="social-icons">
+                    <li><a href="https://www.facebook.com/"><ion-icon name="logo-facebook"></ion-icon></a></li>
+                    <li><a href="https://x.com/"><ion-icon name="logo-twitter"></ion-icon></a></li>
+                    <li><a href="https://www.instagram.com/"><ion-icon name="logo-instagram"></ion-icon></a></li>
+                </ul>
+                <!-- Addedd copyright text-->
+                <p class="copyright-text">© 2026 FL1NK. All rights reserved.</p>
+            </footer>
+
             </section> 
         </main>
         
@@ -293,21 +317,14 @@
                             <label><input type="checkbox" name="year" value="Year 3"> Year 3</label>
                             <label><input type="checkbox" name="year" value="Alumni"> Alumni</label>
 
-                            <label class="program-text">Program</label>
+                            <label class="program-text" for="filter-programme">Program</label>
+
                             <select id="filter-programme" name="programme">
                                 <option value="">All programs</option>
+                                <option>AI and Data Science</option>
+                                <option>Business Management</option>
+                                <option>IFP in Computer Science</option>
                             </select>
-
-
-                            <!-- Campus option-->
-                            <h3>Campus</h3>
-                            <select id="filter-campus" name="campus">
-                                <option value="">All campuses</option>
-                            </select>
-
-                            <!-- Interests -->
-                            <h3>Interests</h3>
-                            <div id="filter-interests"></div>
                         </div>
 
                         <div class="sidebar-buttons">
@@ -334,7 +351,7 @@
                                     <img alt="">
                                     <div>
                                         <h3> </h3>
-                                            <p class="student-handle"></p>
+                                            <p>@<span class="student-handle"></span></p>
                                             <p class="student-course"></p>
                                             <p class="student-location"></p>
                                     </div>
@@ -344,9 +361,21 @@
 
                                 <div class="card-buttons">
                                     <button class="view-student-profile">View Profile</button>
-                                    <button class="message-button follow-student">Follow</button>
+                                    <button class="message-button follow-student">
+                                        <span class="follow-text">Follow</span>
+                                        <span class="requested-text">Requested</span>
+                                        <span class="unfollow-text">Unfollow</span>
+                                    </button>
                                 </div>
                             </div>
+                            </template>
+
+                            <!-- Follow request card -->
+                            <template id="request-template">
+                                <div class="request-card">
+                                    <span class="request-name"></span>
+                                    <button type="button" class="accept-request">Accept</button>
+                                </div>
                             </template>
                 </div>
 
@@ -374,7 +403,11 @@
                     <p id="stu-profile-year-campus"></p>
                 </div>
 
-                <button type="button" id="follow-profile" >Follow</button>
+                <button type="button" id="follow-profile" hidden>
+                    <span class="follow-text">Follow</span>
+                    <span class="requested-text">Requested</span>
+                    <span class="unfollow-text">Unfollow</span>
+                </button>
             </div>
         </div>
 
@@ -390,7 +423,7 @@
 
             <section class="stu-profile-posts">
                 <h2>Recent Posts</h2>
-                <p id="stu-no-posts">No posts yet.</p>
+                <p id="stu-no-posts" hidden>No posts yet.</p>
                 <div id="my-posts"></div>
             </section>
         </div>
@@ -443,12 +476,10 @@
                 <div class="feed-bar">
                     <div class="feed-tabs">
                         <button type="button" class="feed-tab active"> Following</button>
-                        <button type="button" class="feed-tab"> All posts</button>
                     </div>
 
                     <div class="feed-actions">
                         <!-- search the posts -->
-                        <input type="search" id="post-search" placeholder="Search posts" maxlength="120" aria-label="Search posts">
                         <select id="feed-comunity">
                             <option value="all"> All communities</option>
                             <option value="ai"> AI and Data Science</option>
@@ -472,8 +503,6 @@
                             <h1 class="author-name">Student Name</h1>
                             <p class="author-handle"></p>
                             <time></time>
-
-                            <button type="button" class="follow-author">Follow</button>
                         </div>
                         <div class="publish-post">
                             <h1 class="post-header">
@@ -489,11 +518,12 @@
                         <video class="post-video" controls preload="metadata" hidden></video>
 
                         <div class="post-engagement">
-                                  <button type="button" class="like-post">
+                                    <button type="button" class="like-post">
                                         <ion-icon name="heart-outline"></ion-icon>
-                                        <span class="like-label">Like</span>
+                                        <span class="like-text">Like</span>
+                                        <span class="liked-text">Liked</span>
                                         <span class="like-count"></span>
-                                    </button>   
+                                    </button>
 
                                     <button type="button" class="show-comments">
                                         Comments (<span class="comment-count"></span>)
@@ -529,8 +559,8 @@
                         <h2> Dubai Weather</h2>
                         <p class="weather-location">Dubai, UAE</p>
                         <span class="weather-icon"><ion-icon name="partly-sunny-outline"></ion-icon></span>
-                        <p id="weather-temperature">2℃</p>
-                        <p id="weather-status">Weather status</p>
+                        <p id="weather-temperature"></p>
+                        <p id="weather-status"></p>
                     </div>
 
                     <div class="campus-book-card">
@@ -545,11 +575,13 @@
                         </div>
 
                         <ul id="book-results">
-                            <li>    
-                                <span class="book-icon"><ion-icon name="book-outline"></ion-icon></span>
-                                <span> Book tilte</span>
-                                <p> book author</p>
-                            </li>
+                            <template id="book-template">
+                                <li>    
+                                    <span class="book-icon"><ion-icon name="book-outline"></ion-icon></span>
+                                     <span class="book-title"></span>
+                                    <p class="book-author"></p>
+                                </li>
+                            </template>
                         </ul>
                     </div>
 
@@ -592,7 +624,7 @@
                             <span id="plus-icon">+</span>
                         </label>
 
-                        <input type="file" id="profile-image" accept="image/*">
+                        <input type="file" id="profile-image" accept="image/*" required>
                         <p class="error-message" id="profile-pic-error"></p>
                     </div>
 
@@ -789,6 +821,9 @@
                         accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
                         <p id="post-attachment-status" role="status" hidden></p>
 
+                    <!-- Preview the uploaded image -->
+                    <img id="post-preview" alt="Uploaded post image" hidden>
+
                 </div>
 
                 <p id="post-feedback" role="status"></p>
@@ -806,18 +841,6 @@
                 <span class="comment-text"></span>
             </p>
         </template>
-
-    <footer>
-        
-        <!-- Add footer section with icons, redirect user to the social media pages  -->
-        <ul class="social-icons">
-            <li><a href="https://www.facebook.com/"><ion-icon name="logo-facebook"></ion-icon></a></li>
-            <li><a href="https://x.com/"><ion-icon name="logo-twitter"></ion-icon></a></li>
-            <li><a href="https://www.instagram.com/"><ion-icon name="logo-instagram"></ion-icon></a></li>
-        </ul>
-        <!-- Addedd copyright text-->
-        <p class="copyright-text">© 2026 FL1NK. All rights reserved.</p>
-    </footer>
 
 
     

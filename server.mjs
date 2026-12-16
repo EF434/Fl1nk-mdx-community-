@@ -4,7 +4,7 @@ import bodyParser from 'body-parser';
 import fileUpload from 'express-fileupload';
 import { v4 as uuid } from 'uuid';
 import expressSession from 'express-session';
-
+import axios from 'axios';
 export class Database{
 
     // MongoDB database and client
@@ -90,6 +90,12 @@ async find_students(userId, query) {
         following = user.following;
     }
 
+    // get the pending follow requests
+    let requested = [];
+
+    if (user.requested) {
+        requested = user.requested;
+    }
     const classmates = [];
 
     // find and return the required fields
@@ -104,7 +110,8 @@ async find_students(userId, query) {
             username: student.username,
             profile_image: student.profile_image,
             profile: student.profile,
-            following: is_following
+            following: is_following,
+            requested: requested.includes(user_id)
         });
     }
 
@@ -229,6 +236,10 @@ async getPosts(userId, view, community, studentId, search) {
 
     // Get another student's posts
     if (view === 'student') {
+
+        if (!following.includes(studentId)) {
+            return [];
+        }
         query.userId = studentId;
     }
 
@@ -343,7 +354,6 @@ async add_comment(id, userId, text) {
     return await collection.updateOne(query, update);
 }
 
-// Follow a user
 // Follow or unfollow a student
 async follow_user(userId, authorId, follow) {
 
@@ -362,16 +372,45 @@ async follow_user(userId, authorId, follow) {
 
     let update;
 
+    // send request to follow user
     if (follow) {
-        update = {$addToSet: {following: authorId}};
+        query.following = {$ne: authorId};
+        update = {$addToSet: {requested: authorId}};
     }
     else {
-        update = {$pull: {following: authorId}};
+        // unfollow or cancel request
+        update = {$pull: {following: authorId, requested: authorId}};
     }
 
     await collection.updateOne(query, update);
 
     return true;
+}
+
+// get the follow requests
+async get_requests(userId) {
+
+    const collection = this.#database.collection("users");
+    const query = {requested: userId};
+    const options = {projection: {name: 1, username: 1}};
+
+    return await collection.find(query, options).toArray();
+}
+
+// Accept follow request
+async accept_request(userId, studentId) {
+
+    const collection = this.#database.collection("users");
+    const query = {
+        _id: new ObjectId(studentId),
+        requested: userId
+    };
+    const update = {
+        $addToSet: {following: userId},
+        $pull: {requested: userId}
+    };
+
+    return await collection.updateOne(query, update);
 }
 
 async close() {
@@ -399,7 +438,7 @@ app.use(bodyParser.json());
 app.use(
     expressSession({
         secret: 'flink',
-        cookie: { maxAge: 60000 },
+        cookie: { maxAge: 3600000  },
         resave: false,
         saveUninitialized: true
     })
@@ -472,12 +511,12 @@ app.post('/M01041173/upload', upload, function(request, response) {
 // ensure a logged in user can access the features
 function require_login(request, response, next) {
 
-    if (request.session.userId) {
-        next();
+    if (!("userId" in request.session)) {
+        response.status(401).send({error: "Please login before continuing."});
+        return;
     }
-    else {
-        response.status(401).send({error: "Invalid please login before continuing"});
-    }
+
+    next();
 }
 
 // Communities
@@ -493,6 +532,33 @@ async function get_communities(request, response) {
         response.status(500).send({ error: 'Could not load communities.' });
     }
 }
+
+// get follow notifications
+app.get("/M01041173/requests", require_login, async (request, response) => {
+
+    const userId = request.session.userId;
+    const requests = await db.get_requests(userId);
+    response.send(requests);
+});
+
+// accept the follow request
+app.post("/M01041173/requests/:id", require_login, async (request, response) => {
+
+    const userId = request.session.userId;
+    const studentId = request.params.id;
+
+    if (!ObjectId.isValid(studentId)) {
+        return response.sendStatus(400);
+    }
+
+    const result = await db.accept_request(userId, studentId);
+
+    if (result.matchedCount === 0) {
+        return response.sendStatus(404);
+    }
+
+    response.send({accepted: true});
+});
 
 async function change_membership(request, response) {
     const code = request.params.code;
@@ -523,8 +589,8 @@ app.get('/M01041173/contents', get_posts);
 app.post('/M01041173/contents/:id/likes', change_like);
 app.delete('/M01041173/contents/:id/likes', change_like);
 app.post('/M01041173/contents/:id/comments', add_comment);
-app.post('/M01041173/following/:id', require_login, change_follow);
-app.delete('/M01041173/following/:id', require_login, change_follow);
+app.post('/M01041173/follow/:id', require_login, change_follow);
+app.delete('/M01041173/follow/:id', require_login, change_follow);
 
 async function create_post(request, response) {
     const userId = request.session.userId;
@@ -638,81 +704,106 @@ async function change_follow(request, response) {
 app.get('/M01041173/users', require_login, search_users);
 app.get('/M01041173/users/:id', require_login, get_student_profile);
 
+// Search and filter classmates
 async function search_users(request, response) {
-    const userId = request.session.userId;
-    const query = { _id: { $ne: new ObjectId(userId) } };
-    const filters = new URLSearchParams(request.originalUrl.split('?')[1]);
-    const search = (filters.get('q') ?? '').trim().replace(/^@/, '');
 
-    // Match part of a name or username. Treat punctuation as ordinary text.
-    if (search) {
-        const text = new RegExp(RegExp.escape(search), 'i');
-        query.$or = [{ name: text }, { username: text }];
+    const userId = request.session.userId;
+
+    // Exclude the logged in student
+    const query = {_id: {$ne: new ObjectId(userId)}};
+
+    // Get search and filter values
+    const search = request.query.q;
+    const programme = request.query.programme;
+    const year = request.query.year;
+
+    // Search by name or username
+    if (typeof search === "string") {
+
+        const keyword = search.trim().replace(/^@/, "");
+
+        if (keyword) {
+            const text = new RegExp(RegExp.escape(keyword), "i");
+
+            query.$or = [
+                {name: text},
+                {username: text}
+            ];
+        }
     }
 
-    const years = filters.getAll('year');
-    const interests = filters.getAll('interest');
-    if (years.length) query['profile.year'] = { $in: years };
-    if (interests.length) query['profile.interests'] = { $in: interests };
-    if (filters.get('programme')) query['profile.programme'] = filters.get('programme');
-    if (filters.get('campus')) query['profile.campus'] = filters.get('campus');
+    // Filter by programme
+    if (typeof programme === "string") {
+        if (programme) {
+            query["profile.programme"] = programme;
+        }
+    }
 
-    try {
-   
+    // Filter by year
+    if (year) {
+        query["profile.year"] = {$in: [].concat(year)};
+    }
+
+    // Get matching students from MongoDB
     const students = await db.find_students(userId, query);
 
+    // Send students to client
     response.send(students);
-    } catch (error) {
-        response.status(500).send({ error: 'Could not load classmates.' });
-    }
 }
 
+// get the selected user's profile details
 async function get_student_profile(request, response) {
     const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.status(400).send({ error: 'Invalid student ID.' });
 
-    try {
-        const query = { _id: new ObjectId(id) };
-        const students = await db.find_students(request.session.userId, query);
-        if (!students.length) return response.status(404).send({ error: 'Student not found.' });
-        response.send(students[0]);
-    } catch (error) {
-        response.status(500).send({ error: 'Could not load this student.' });
+    // get the student's id
+    const query = { _id: new ObjectId(id) };
+    const students = await db.find_students(request.session.userId, query);
+
+    if (!students.length){
+        return response.status(404).send({error:"Invalid! student not found"});
     }
+    
+    response.send(students[0])
 }
 
 
-// Return the profile belonging to the logged in user
-app.get('/M01041173/profile', async function get_profile_info(request, response) {
+// get the logged in user's profile
+app.get('/M01041173/profile', require_login, async (request, response) => {
+
+    // get user id and the profile
     const userId = request.session.userId;
+    const user = await db.get_profile_info(userId)
 
-    if (!userId) {
-        return response.status(401).send({ error: 'Please log in.' });
+    if (!user) {
+        return response.status(401).send({ error: 'Invalid! Profile not found' });
     }
 
-    try {
-        const user = await db.get_profile_info(userId);
-        if (!user) {
-            return response.status(404).send({ error: 'Profile not found.' });
-        }
-        response.send(user);
-    } catch (error) {
-        response.status(500).send({ error: 'Could not load your profile.' });
-    }
+    // send profile back
+    response.send(user);
 });
 
-// Register a new user
-app.post('/M01041173/users', async function(request, response) {
+// Register the user
+app.post('/M01041173/users', async (request, response) => {
 
-    // get the registeration info from client
-    const data = request.body ?? {};
-    for (const key of ['name', 'username', 'email', 'phone', 'dob', 'password']) {
-        if (typeof data[key] !== 'string') {
-            return response.status(400).send({error: 'Complete your registration details.'});
+    // Get data from message body
+    const data = request.body;
+
+    if (!data) {
+        return response.status(400).send({error: "Please enter your registration details."});
+    }
+
+    // Check registration fields
+    const fields = [data.name, data.username, data.email, data.password, data.phone, data.dob];
+
+    for (const field of fields) {
+        if (typeof field !== "string") {
+            return response.status(400).send({error: "Complete your registration details."});
         }
     }
-    const name = data.name;
-    const username = data.username;
+
+    // Get registration details
+    const name = data.name.trim();
+    const username = data.username.trim();
     const email = data.email.trim().toLowerCase();
     const phone = data.phone;
 
@@ -724,50 +815,51 @@ app.post('/M01041173/users', async function(request, response) {
     const phone_regex = /^\+9715\d{8}$/;
 
 
-    // set a default profile pic
+    // set a default profile picture
     let profile_image = '/images/default_pic.png';
 
-    // Check date of birth
+    // check thr date of birth
     const dob = data.dob;
     const current_year = new Date().getFullYear();
     const birth_year = Number(dob.slice(0, 4));
 
     // Check profile picture
-    if (data.profileImageUrl) {
+    if (!data.profileImageUrl) {
 
-        const image = uploadedFiles.get(data.profileImageUrl);
-        
-        if (image?.kind !== 'image') {
-            return response.status(400).send(
-                {error: "Please upload a valid profile picture."}
-            );
-        }
-
-        profile_image = image.url;
+        return response.status(400).send({
+            error: "Please upload a profile picture."
+        });
+    
+    }
+    // get the uploaded image
+    const image = uploadedFiles.get(data.profileImageUrl);
+    
+    if (!image) {
+        return response.status(400).send({error: "Image not found."});
     }
 
-    // Check full name
+    if (image.kind !== "image") {
+        return response.status(400).send({error: "Error please upload an image."});
+    }
+
+    profile_image = image.url;
+
+    // Check user full name
     if (name_regex.test(name) === false) {
-        return response.status(400).send(
-            {error: "Please enter your fullname"}
-        );
+        return response.status(400).send({error: "Please enter your fullname"});
     }
 
-    // check username with regex
+    // check username
     if (username_regex.test(username) === false) {
-        return response.status(400).send(
-            {error: "Please enter a validate username"}
-        );
+        return response.status(400).send({error: "Please enter a username"});
     }
 
     // check email
     if (email_regex.test(email) === false) {
-        return response.status(400).send(
-            {error: "Please enter a validate email"}
-        );
+        return response.status(400).send({error: "Please enter your email"});
     }
 
-    // validate password with regex
+    // validate user's password with regex
     if (!password_regex.test(data.password)) {
         return response.status(400).send({
             error: "Password must be 6+ characters with uppercase, lowercase & a number"
@@ -776,12 +868,11 @@ app.post('/M01041173/users', async function(request, response) {
 
     // Check phone number
     if (!phone_regex.test(phone)) {
-        return response.status(400).send({
-            error: "Invalid UAE number. E.g., +971523080212"}
-        );
+        return response.status(400).send({error: "Invalid UAE number. E.g., +971523080212"});
     }
 
-    if (new Date(dob).toJSON()?.slice(0, 10) !== dob) {
+    // Date of birth validations
+    if (dob === "") {
         return response.status(400).send({error: "Please enter your date of birth."});
     }
 
@@ -789,56 +880,30 @@ app.post('/M01041173/users', async function(request, response) {
         return response.status(400).send({error: "Please enter a date from a previous year."});
     }
 
-    
-    // Get profile details
+    // Get ther user's profile details
     const profile = data.profile;
 
     if (!profile) {
-        return response.status(400).send({
-            error: "Please complete your profile."
-        });
+        return response.status(400).send({error: "Please complete your profile."});
     }
 
-    // Check programme, year and campus
-    const fields = [profile.programme, profile.year, profile.campus];
-
-    for (const field of fields) {
-
-        if (typeof field !== 'string') {
-            return response.status(400).send({
-                error: "Choose your programme, year and campus."
-            });
-        }
-
-        if (field.trim() === '') {
-            return response.status(400).send({
-                error: "Choose your programme, year and campus."
-            });
-        }
-    }
-
+    // perform validations for the profile setup fields
     if (profile.programme === 'all-courses') {
         return response.status(400).send({error: 'Please select your programme.'});
     }
+
     if (profile.campus === 'All campuses') {
         return response.status(400).send({error: 'Please select your campus.'});
     }
-    if (!Array.isArray(profile.interests)) {
-        return response.status(400).send({error: 'Choose valid interests.'});
-    }
-    for (const interest of profile.interests) {
-        if (typeof interest !== 'string') {
-            return response.status(400).send({error: 'Choose valid interests.'});
-        }
-    }
+
     if (typeof profile.about !== 'string') {
-        return response.status(400).send({error: 'Enter a valid bio.'});
+        return response.status(400).send({error: 'Please enter a valid bio.'});
     }
     if (profile.about.length > 200) {
-        return response.status(400).send({error: 'Keep your bio within 200 characters.'});
+        return response.status(400).send({error: 'Invalid! your bio should be within 200 characters.'});
     }
 
-    // Save the user after all checks pass.
+    // save the profile information after validations
     const newUser = {
         profile_image: profile_image,
         name: name,
@@ -853,85 +918,155 @@ app.post('/M01041173/users', async function(request, response) {
 
     try {
 
-        // Add new user to database
+        // adding new user to database
         await db.add_user(newUser);
 
-        // Send update to the client
+        // sending update to client
         response.status(201).send({
             registration: true,
-            message: "Account created successfully."
+            message: "Account was successfully created."
         });
 
     } catch (error) {
 
+        // error handling for duplicates
         if (error.code === 11000) {
-            return response.status(409).send({
-                error: "This email is already registered."
-            });
+            return response.status(409).send({error: "Invalid this email already exsists"});
         }
 
-        return response.status(500).send({
-            error: "Could not create the account."
-        });
+        return response.status(500).send({error: "Invalid unable to create the account."});
     }
 });
 
-// Login user
-app.post('/M01041173/login', async function login_user(request, response) {
-    const userLogin = request.body;
-    if (typeof userLogin?.email !== 'string') {
-        return response.status(400).send({error: 'Enter your email.'});
-    }
-    if (typeof userLogin.password !== 'string') {
-        return response.status(400).send({error: 'Enter your password.'});
-    }
-    const user = await db.find_login_users(userLogin.email.trim().toLowerCase());
+// Logs the user in
+app.post('/M01041173/login', async (request, response) => {
 
-    // Find a matching user
+    const userLogin = request.body;
+
+    if (!userLogin) {
+        return response.status(400).send({error: "Error! Please enter your login details"});
+    }
+
+    // Look to see if we have a matching user
+    const email = String(userLogin.email).toLowerCase();
+    const user = await db.find_login_users(email);
+
+    // Find matching user
     if (user) {
         if (user.password === userLogin.password) {
 
-            // Store data in the session
+            // Store details of logged in user in request.session
             request.session.userId = user._id.toString();
-            return response.send({loggedIn: true, email: user.email});
+
+            // Respond and quit
+            response.send({login: true, email: user.email});
+            return;
         }
     }
 
     // Have not found user
-    response.status(401).send({loggedIn: false, error: "Email or password incorrect."});
+    response.status(401).send({login: false, error: "Email or the password is incorrect."});
 });
 
-// Check if user is logged in
+// Return user's login status
 app.get('/M01041173/login', function login_status(request, response) {
 
     if (!("userId" in request.session)) {
-        response.send({loggedIn: false});
+        response.send({login: false});
     }
     else {
-        response.send({loggedIn: true});
+        response.send({login: true});
     }
 });
 
 
-// Logout user
+// Log ther user out
 app.delete('/M01041173/login', function logout_user(request, response) {
 
     // Destroy session
     request.session.destroy(err => {
 
         if (err) {
-            response.status(500).send({error: "Logout failed."});
+            response.status(500).send({error: "Error! logout is failed"});
         }
         else {
-            response.send({loggedIn: false});
+            response.send({login: false});
         }
     });
 });
 
+////////////////////////////////////////
+// Campus resources - external APIs
+////////////////////////////////////////
 
-// Start the server
-function startServer() {
-    console.log('Express listening on port 8080');
-}
+// get dubai weather
+app.get('/M01041173/weather', require_login, async (request, response) => {
 
-app.listen(8080, startServer);
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&current=temperature_2m,weather_code";
+
+    const result = await axios.get(url);
+    const weather = result.data.current;
+
+    response.send({
+        temperature: weather.temperature_2m,
+        code: weather.weather_code
+    });
+
+
+});
+
+// search study books
+app.get('/M01041173/books', require_login, async (request, response) => {
+
+    const topic = request.query.q;
+
+    const url = "https://openlibrary.org/search.json?q=" +
+        encodeURIComponent(topic) + "&fields=title,author_name&limit=5";
+
+    const result = await axios.get(url);
+
+    response.send(result.data.docs);
+});
+
+
+////////////////////////////
+// AI Integration section
+////////////////////////////
+
+const groq_url = "https://api.groq.com/openai/v1/chat/completions";
+
+///////////////////
+// Feature 1
+//////////////////
+
+// improving the grammar of the post description
+app.post('/M01041173/grammar', require_login, async (request, response) => {
+
+    const description = request.body.description;
+
+    // the prompt for AI
+    const prompt = "Correct the grammar and spelling of the following text. Keep the original meaning. Return only the corrected text: " + description;
+
+    // sending the request to Groq
+    const result = await axios.post(groq_url, {
+
+        model: "llama-3.3-70b-versatile",
+
+        messages: [
+            {role: "user", content: prompt}
+        ]
+
+    }, {
+        headers: {
+            Authorization: "Bearer " + process.env.GROQ_API_KEY
+        }
+    });
+
+    // get the result - corrected grammer
+    const grammar = result.data.choices[0].message.content;
+
+    response.send({grammar: grammar});
+});
+// starting the server
+app.listen(8080);
+console.log("Listening on port 8080");
