@@ -114,7 +114,7 @@ function switch_page(page_id){
 
     // show the page name in the URL
     window.location.hash = page_id;
-    
+
     // hide all the pages
     for (const page of pages) {
         page.hidden = page.id !== page_id;
@@ -806,6 +806,13 @@ post_form.onsubmit = async function (event) {
         post_form.reset();
         post_popup.hidden = true;
         post_community.disabled = false;
+
+        // show the post created notification
+        const publish_status = document.getElementById("publish-post-status");
+        publish_status.hidden = false;
+
+        // hide the notification
+        setTimeout(function () {publish_status.hidden = true;}, 3000);
 
         // refresh the posts after publishing it
         if (discussionCode) {

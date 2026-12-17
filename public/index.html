@@ -18,6 +18,10 @@
 
 <body>
 
+    <!-- display a notification when post created -->
+    <div id="publish-post-status" role="status" hidden>
+        Yayy! Your post has been published successfully!
+    </div>
     <!-- Home Page -->
     <div id="home-view" hidden>
         <header class="page-header">
@@ -517,7 +521,7 @@
 
                         <!-- Post author information -->
                         <div class="post-author">
-                            <img class="author-photo" src="/images/default_pic.png" alt="Profile picture">
+                            <img class="author-photo" src="images/default_pic.png" alt="Profile picture">
                             <p class="author-name">Student Name</p>
                             <p class="author-handle"></p>
                             <time datetime="2026-01-01"></time>
@@ -671,8 +675,7 @@
                         </label>
 
                         <input type="file" id="profile-image" accept="image/*" required>
-                        <p class="error-message" id="profile-pic-error"></p>
-                    </div>
+\                    </div>
 
                     <!-- add full name heading-->
                     <div>
@@ -897,7 +900,6 @@
 
                 <!-- Upload media feature -->
                 <input type="file" id="post-media" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
-                <p id="post-attachment-status" role="status" hidden></p>
 
                 <!-- preview the uploaded image -->
                 <img id="post-preview" src="images/default_pic.png" alt="Uploaded post image" hidden>

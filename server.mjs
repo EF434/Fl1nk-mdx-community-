@@ -508,7 +508,6 @@ function save_file(request, response) {
 
     // make sure that file name is unique
     let newFileName = uuid() + "." + extension;
-    console.log(newFileName);
 
     // place the file in the uploads folder
     myFile.mv('./uploads/' + newFileName, function(err) {
@@ -551,6 +550,7 @@ function require_login(request, response, next) {
 app.get('/M01041173/communities', require_login, async (request, response) => {
 
     try {
+        // get logged in user's community information
         const userId = request.session.userId;
         const communities = await db.get_communities(userId);
         response.send(communities);
@@ -561,13 +561,11 @@ app.get('/M01041173/communities', require_login, async (request, response) => {
 
 });
 
-// routes to join or leave a community 
-app.post('/M01041173/communities/:code/members', require_login, change_membership);
-app.delete('/M01041173/communities/:code/members', require_login, change_membership);
 
 // get the pending follow notifications
 app.get("/M01041173/requests", require_login, async (request, response) => {
 
+    // getting logged in user's pending follow request
     const userId = request.session.userId;
     const requests = await db.get_requests(userId);
     response.send(requests);
@@ -576,15 +574,19 @@ app.get("/M01041173/requests", require_login, async (request, response) => {
 // accept the follow request
 app.post("/M01041173/requests/:id", require_login, async (request, response) => {
 
+    // get logged in user and request sender ids
     const userId = request.session.userId;
     const studentId = request.params.id;
 
+    // validating the request sender's id
     if (!ObjectId.isValid(studentId)) {
         return response.status(400).send({error: "Error invalid request."})
     }
 
+    // accept follow request
     const result = await db.accept_request(userId, studentId);
 
+    // validate the sender's request and accept it
     if (result.matchedCount === 0) {
         return response.status(404).send(
         {error: "Error! the requested information not found."})
@@ -593,71 +595,84 @@ app.post("/M01041173/requests/:id", require_login, async (request, response) => 
     response.send({accepted: true});
 });
 
-async function change_membership(request, response) {
+// express routes to join or leave a community
+app.post('/M01041173/communities/:code/members', require_login, join_leave_community);
+app.delete('/M01041173/communities/:code/members', require_login, join_leave_community);
+
+// function to join or leave a community
+async function join_leave_community(request, response) {
+
+    // get community code and logged in user's id
     const code = request.params.code;
     const userId = request.session.userId;
+
+    // checking if user wants to join
     const join = request.method === 'POST';
 
     try {
         let result;
 
+        // join or leave the community
         if (join) {
             result = await db.join_community(code, userId);
         }
+
         else {
             result = await db.leave_community(code, userId);
         }
+
+        // checking if community exists
         if (!result.matchedCount) {
             return response.status(404).send({ error: 'Community not found.' });
         }
+
         response.send({ joined: join });
+
     } catch (error) {
         response.status(500).send({ error: 'Could not update your membership.' });
     }
 }
 
-app.use('/M01041173/contents', require_login);
-app.post('/M01041173/contents', create_post);
-app.get('/M01041173/contents', get_posts);
-app.post('/M01041173/contents/:id/likes', change_like);
-app.delete('/M01041173/contents/:id/likes', change_like);
-app.post('/M01041173/contents/:id/comments', add_comment);
-app.post('/M01041173/follow/:id', require_login, change_follow);
-app.delete('/M01041173/follow/:id', require_login, change_follow);
-
 // retrive the posts of students who you follow
 app.get('/M01041173/feed', require_login, async (request, response) => {
 
+    // get logged in user's id and the choosen community
     const userId = request.session.userId;
     const community = request.query.community;
 
+    // validating the community filter
     if (community !== undefined) {
         if (typeof community !== "string") {
             return response.status(400).send({error: "Error invalid community."});
         }
     }
+    // get and return the posts from followed user
     const posts = await db.get_posts(userId, "following", community);
-
     response.send(posts);
 });
 
 
-async function create_post(request, response) {
+// create a new post
+app.post('/M01041173/contents', require_login, async (request, response) => {
+
+    // retrive the logged in user id and post info
     const userId = request.session.userId;
-    
+    const data = request.body;
+
+    // validate the post details 
+    if (!data) {
+        return response.status(400).send({error: "Error please enter post details."});
+    }
+
     if (typeof data.question !== 'string') {
-        return response.status(400).send({error: 'Please enter a question.'});
+        return response.status(400).send({error: 'Error please enter a question.'});
     }
 
-    if (typeof data.description !== 'string') data.description = '';
-
-    if (typeof data?.question !== 'string') {
-        return response.status(400).send({error: 'Please enter a question.'});
-    }
-    if (!data.question.trim()) {
-        return response.status(400).json({ error: 'Please enter a question.' });
+    if (typeof data.community !== "string") {
+        return response.status(400).send({error: "Error please choose a community."});
     }
 
+    // store the post information
     const post = {
         community: data.community,
         question: data.question.trim(),
@@ -668,114 +683,196 @@ async function create_post(request, response) {
         comments: []
     };
 
-
+    // attach the uploaded media
     if (data.mediaUrl) {
         const media = uploadedFiles.get(data.mediaUrl);
 
         if (!media) {
-            return response.status(400).json({ error: 'Upload the attachment first.' });
+            return response.status(400).json({ error: 'Error please add the attachment.' });
         }
 
         post.media = media;
     }
 
+    // save the post
     try {
         const savedPost = await db.add_post(post);
         return response.status(201).json(savedPost);
-    } catch {
-        return response.status(500).json({ error: 'Could not save the post.' });
-    }
-}
 
-async function get_posts(request, response) {
-    const search = request.query.q ?? '';
-    if (typeof search !== 'string') return response.status(400).send({error: "Error invalid request."})
-    if (search.length > 120) return response.status(400).send({error: "Error invalid request."})
-    const view = request.query.view ?? 'all';
+    } catch {
+        return response.status(500).json({ error: 'Error unable to save the post.' });
+    }
+});
+
+// retrieve and filter posts
+app.get('/M01041173/contents', require_login, async (request, response) => {
+
+    // getting the search and filter values
+    const userId = request.session.userId;
     const community = request.query.community;
     const studentId = request.query.studentId;
-    if (view === 'student') {
-        if (typeof studentId !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
-        if (!ObjectId.isValid(studentId)) return response.status(400).send({error: "Error the request was Invalid!"});
-    }
-    if (!['all', 'mine', 'following', 'student'].includes(view)) {
-        return response.status(400).send({ error: 'Choose a valid feed.' });
-    }
-    if (community !== undefined) {
-        if (typeof community !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
-    }
-    try {
-        const posts = await db.get_posts(request.session.userId, view, community, studentId, search.trim());
-        response.send(posts);
-    } catch (error) {
-        response.status(500).send({ error: 'Could not load posts.' });
-    }
-}
 
-async function change_like(request, response) {
+    let search = request.query.q;
+    let view = request.query.view;
+
+    // set the default values
+    if (search === undefined) {
+        search = "";
+    }
+
+    if (view === undefined) {
+        view = "all";
+    }
+
+    // validating the search
+    if (typeof search !== "string") {
+        return response.status(400).send({error: "Error the search is invalid."});
+    }
+
+    // validating  the choosen feed
+    if (!["all", "mine", "following", "student"].includes(view)) {
+        return response.status(400).send({error: "Invalid feed."});
+    }
+
+    if (view === "student") {
+        if (typeof studentId !== "string") {
+            return response.status(400).send({error: "error invalid student ID."});
+        }
+
+        if (!ObjectId.isValid(studentId)) {
+            return response.status(400).send({error: "error invalid student ID."});
+        }
+    }
+
+    if (community !== undefined) {
+        if (typeof community !== "string") {
+            return response.status(400).send({error: "error invalid community."});
+        }
+    }
+
+    // get and return the posts
+    try {
+        const posts = await db.get_posts(userId, view, community, studentId, search.trim());
+        response.send(posts);
+    }
+    catch (error) {
+        response.status(500).send({error: "error unable to load the posts."});
+    }
+});
+
+// express routes to like or unlike a post
+app.post('/M01041173/contents/:id/likes', require_login, update_likes);
+app.delete('/M01041173/contents/:id/likes', require_login, update_likes);
+
+// update the likes on a post
+async function update_likes(request, response) {
+
+    // get the user and post id
     const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.status(400).send({error: "Error the request was Invalid!"});
+    const userId = request.session.userId;
+
+    if (!ObjectId.isValid(id)) {
+        return response.status(400).send({error: "error invalid post id."});
+    }
+
+    // put like or remove like from the post
     let result;
 
     if (request.method === "POST") {
-        result = await db.like_post(id, request.session.userId);
+        result = await db.like_post(id, userId);
     }
     else {
-        result = await db.unlike_post(id, request.session.userId);
+        result = await db.unlike_post(id, userId);
     }
-    if (!result.matchedCount) return response.status(404).send(
-        {error: "Error! the requested information not found."})
-   
-    response.send({message: "Like has been updated!."});
+
+    if (result.matchedCount === 0) {
+        return response.status(404).send({error: "error unable to find the post!"});
+    }
+
+    response.send({message: "Yayy Like status updated successfully!"});
 }
 
-async function add_comment(request, response) {
-    const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.status(400).send({error: "Error the request was Invalid!"});
-    const text = request.body?.text;
-    if (typeof text !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
-    if (!text.trim()) return response.status(400).send({error: "Error the request was Invalid!"});
-    if (text.length > 500) return response.status(400).send({error: "Error the request was Invalid!"});
-    const result = await db.add_comment(id, request.session.userId, text.trim());
-    if (!result.matchedCount) return response.status(404).send(
-        {error: "Error! the requested information not found."})
-    response.status(201).send({message: "Comment has been added."});
-}
+// add a comment to a post
+app.post('/M01041173/contents/:id/comments', require_login, async (request, response) => {
 
-async function change_follow(request, response) {
     const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.status(400).send({error: "Error the request was Invalid!"});
+    const userId = request.session.userId;
+
+    // validating the post id
+    if (!ObjectId.isValid(id)) {
+        return response.status(400).send({error: "error invalid post id."});
+    }
+
+    // get and validate the comment
+    if (!request.body) {
+        return response.status(400).send({error: "error please enter a comment."});
+    }
+
+    const text = request.body.text;
+
+    if (typeof text !== "string") {
+        return response.status(400).send({error: "error invalid comment."});
+    }
+
+    if (!text.trim()) {
+        return response.status(400).send({error: "error please enter a comment."});
+    }
+
+    // save the comment
+    const result = await db.add_comment(id, userId, text.trim());
+
+    if (result.matchedCount === 0) {
+        return response.status(404).send({error: "error post not found."});
+    }
+
+    response.status(201).send({message: " Comment has been added."});
+});
+// express routes to follow or unfollow a student
+app.post('/M01041173/follow/:id', require_login, update_follow);
+app.delete('/M01041173/follow/:id', require_login, update_follow);
+
+// update the following status
+async function update_follow(request, response) {
+
+    const id = request.params.id;
+    const userId = request.session.userId;
+
+    if (!ObjectId.isValid(id)) {
+        return response.status(400).send({error: "error invalid student id."});
+    }
+
     const authorId = id.toLowerCase();
-    if (authorId === request.session.userId) return response.status(400).send({error: "Error the request was Invalid!"});
-    const found = await db.follow_user(request.session.userId, authorId, request.method === 'POST');
-    if (!found) return response.status(404).send(
-        {error: "Error! the requested information not found."})
-        
-    response.send({message: "The follow status has been updated successfully."});
+
+    // preventing users from following themselves
+    if (authorId === userId) {
+        return response.status(400).send({error: "invalid you cannot follow yourself."});
+    }
+
+    // updating the following status
+    const follow = request.method === "POST";
+    const found = await db.follow_user(userId, authorId, follow);
+
+    if (!found) {
+        return response.status(404).send({error: "Student not found."});
+    }
+
+    response.send({message: "Following status updated successfully."});
 }
 
-// create express routes for communication between server and client 
-// Find your classmates
-app.get('/M01041173/users', require_login, search_users);
-app.get('/M01041173/users/:id', require_login, get_student_profile);
-
-
-
-
-// Search and filter classmates
-async function search_users(request, response) {
+// search and filter classmates
+app.get('/M01041173/users', require_login, async (request, response) => {
 
     const userId = request.session.userId;
 
-    // Exclude the logged in student
+    // exclude the logged in student
     const query = {_id: {$ne: new ObjectId(userId)}};
 
-    // Get search and filter values
+    // getting search and filter values
     const search = request.query.q;
     const programme = request.query.programme;
     const year = request.query.year;
 
-    // Search by name or username
+    // search by name or username
     if (typeof search === "string") {
 
         const keyword = search.trim().replace(/^@/, "");
@@ -790,27 +887,24 @@ async function search_users(request, response) {
         }
     }
 
-    // Filter by programme
-    if (typeof programme === "string") {
-        if (programme) {
-            query["profile.programme"] = programme;
-        }
+    // filter based on programme
+    if (programme) {
+        query["profile.programme"] = programme;
     }
 
-    // Filter by year
+    // filter based on year
     if (year) {
         query["profile.year"] = {$in: [].concat(year)};
     }
 
-    // Get matching students from MongoDB
+    // get and return the matching students
     const students = await db.find_students(userId, query);
-
-    // Send students to client
     response.send(students);
-}
+});
 
 // get the selected user's profile details
-async function get_student_profile(request, response) {
+app.get('/M01041173/users/:id', require_login, async (request, response) => {
+    
     const id = request.params.id;
 
     // get the student's id
@@ -822,7 +916,7 @@ async function get_student_profile(request, response) {
     }
     
     response.send(students[0])
-}
+});
 
 
 // get the logged in user's profile
@@ -843,14 +937,14 @@ app.get('/M01041173/profile', require_login, async (request, response) => {
 // Register the user
 app.post('/M01041173/users', async (request, response) => {
 
-    // Get data from message body
+    // gettinf data from message body
     const data = request.body;
 
     if (!data) {
-        return response.status(400).send({error: "Please enter your registration details."});
+        return response.status(400).send({error: "please enter your registration details."});
     }
 
-    // Check registration fields
+    // check the registration fields
     const fields = [data.name, data.username, data.email, data.password, data.phone, data.dob];
 
     for (const field of fields) {
@@ -859,78 +953,34 @@ app.post('/M01041173/users', async (request, response) => {
         }
     }
 
-    // Get registration details
-    const name = data.name.trim();
-    const username = data.username.trim();
-    const email = data.email.trim().toLowerCase();
-    const phone = data.phone;
-    const dob = data.dob;
-
-    // set a default profile picture
-    let profile_image = '/images/default_pic.png';
-
-    // Check profile picture
-    if (!data.profileImageUrl) {
-
-        return response.status(400).send({
-            error: "Please upload a profile picture."
-        });
-    
-    }
-    // get the uploaded image
+    // get and validate the uploaded image
     const image = uploadedFiles.get(data.profileImageUrl);
 
-    // validate the uploaded image
-    if (data.profileImageUrl !== request.session.profileImageUrl) {
-        return response.status(400).send({
-            error: "Error please upload your profile picture."
-        });
-    }
-    
     if (!image) {
-        return response.status(400).send({error: "Image not found."});
+        return response.status(400).send({error: "error please upload a profile picture."});
     }
 
-    if (image.kind !== "image") {
-        return response.status(400).send({error: "Error please upload an image."});
+    if (data.profileImageUrl !== request.session.profileImageUrl) {
+        return response.status(400).send({error: "error invalid profile picture."});
     }
 
-    profile_image = image.url;
-
-    // Get ther user's profile details
+    // retrieve ther user's profile details
     const profile = data.profile;
 
     if (!profile) {
         return response.status(400).send({error: "Please complete your profile."});
     }
 
-    // perform validations for the profile setup fields
-    if (profile.programme === 'all-courses') {
-        return response.status(400).send({error: 'Please select your programme.'});
-    }
-
-    if (profile.campus === 'All campuses') {
-        return response.status(400).send({error: 'Please select your campus.'});
-    }
-
-    if (typeof profile.about !== 'string') {
-        return response.status(400).send({error: 'Please enter a valid bio.'});
-    }
-    if (profile.about.length > 200) {
-        return response.status(400).send({error: 'Invalid! your bio should be within 200 characters.'});
-    }
-
     // save the profile information after validations
     const newUser = {
-        profile_image: profile_image,
-        name: name,
-        username: username,
-        email: email,
+        profile_image: image.url,
+        name: data.name.trim(),
+        username: data.username.trim(),
+        email: data.email.trim().toLowerCase(),
         password: data.password,
-        user_dob: dob,
-        phone: phone,
+        user_dob: data.dob,
+        phone: data.phone,
         profile: profile,
-        complete_profile: true
     };
 
     try {
@@ -938,64 +988,56 @@ app.post('/M01041173/users', async (request, response) => {
         // adding new user to database
         await db.add_user(newUser);
 
-        // finish the registration session
+        // end the registration session
         delete request.session.registering;
         delete request.session.profileImageUrl;
 
-        // sending update to client
+        // sending the update to client
         response.status(201).send({
             registration: true,
-            message: "Account was successfully created."
+            message: "account was successfully created."
         });
 
     } catch (error) {
 
-    // error handling for duplicates
-    if (error.code === 11000) {
-
-        // prevent duplicate username
-        if (error.keyPattern.username) {
-            return response.status(409).send({error: "Invalid this username already exsists"});
+        //error handling for duplicates
+        if (error.code === 11000) {
+            return response.status(409).send({error: "Email or username already exists."});
         }
 
-        // prevent duplicate email
-        if (error.keyPattern.email) {
-            return response.status(409).send({error: "Invalid this email already exsists"});
-        }
-    }
-
-        return response.status(500).send({error: "Invalid unable to create the account."});
+        response.status(500).send({error: "Unable to create the account."});
     }
 });
 
-// Logs the user in
+// Logging the user in
 app.post('/M01041173/login', async (request, response) => {
 
     const userLogin = request.body;
 
     if (!userLogin) {
-        return response.status(400).send({error: "Error! Please enter your login details"});
+        return response.status(400).send({error: "Please enter your login details."});
     }
 
-    // Look to see if we have a matching user
+    // checking if there is already a matching user
     const email = String(userLogin.email).toLowerCase();
     const user = await db.find_login_users(email);
 
-    // Find matching user
-    if (user) {
-        if (user.password === userLogin.password) {
-
-            // Store details of logged in user in request.session
-            request.session.userId = user._id.toString();
-
-            // Respond and quit
-            response.send({login: true, email: user.email});
-            return;
-        }
+    // validating the login details
+    if (!user) {
+        return response.status(401).send({
+            login: false, 
+            error: "error either the email is incorrect or password."});
     }
 
-    // Have not found user
-    response.status(401).send({login: false, error: "Email or the password is incorrect."});
+    if (user.password !== userLogin.password) {
+        return response.status(401).send({
+            login: false, 
+            error: "error either the email is incorrect or password."});
+    }
+
+    // store logged in user's details and quit
+    request.session.userId = user._id.toString();
+    response.send({login: true, email: user.email});
 });
 
 // Return user's login status
@@ -1034,9 +1076,11 @@ app.get('/M01041173/weather', require_login, async (request, response) => {
 
     const url = "https://api.open-meteo.com/v1/forecast?latitude=25.2048&longitude=55.2708&current=temperature_2m,weather_code";
 
+    // getting weather data via axios 
     const result = await axios.get(url);
     const weather = result.data.current;
 
+    // return the weather information
     response.send({
         temperature: weather.temperature_2m,
         code: weather.weather_code
@@ -1048,13 +1092,14 @@ app.get('/M01041173/weather', require_login, async (request, response) => {
 // search study books
 app.get('/M01041173/books', require_login, async (request, response) => {
 
+    // get the search topic
     const topic = request.query.q;
 
     const url = "https://openlibrary.org/search.json?q=" +
         encodeURIComponent(topic) + "&fields=title,author_name&limit=5";
 
+    // retrive the book and return the results
     const result = await axios.get(url);
-
     response.send(result.data.docs);
 });
 
