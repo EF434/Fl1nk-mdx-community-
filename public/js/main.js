@@ -1,22 +1,23 @@
-// home page and login/register page switching logic
+/////////////////////////////////////////////////
+//              Section: Get HTML Elements
+/////////////////////////////////////////////////
+
+// get page navigation elements & login/register buttons
 const form_checkbox = document.getElementById("checkbox");
 const home_view = document.getElementById('home-view');
 const login_register_page = document.getElementById('auth-page');
 const profile_setup_page = document.getElementById('profile-page');
 const navbar_buttons = document.querySelectorAll("nav button[data-page]");
 
-// community page logic
 const pages = document.querySelectorAll('.page');
 const signup_button = document.getElementById("show-signup");
 const login_button = document.getElementById("show-login");
 
-// community content
+// get community content elemts & posts elements
 const community_image = document.getElementById("community-page-img");
 const community_category = document.getElementById("community-category");
 const community_members = document.getElementById("community-members");
 
-
-// Get create post elements
 const post_popup = document.getElementById("post-popup");
 const create_post_button = document.getElementById("create-post-button");
 const cancel_post_button = document.getElementById("cancel-post");
@@ -43,16 +44,8 @@ const post_community = document.getElementById('post-community');
 const feed_community = document.getElementById('feed-comunity');
 const post_search = document.getElementById("post-search");
 
-// get the communit names
-const community_names = {};
-for (const option of post_community.options) {
-    community_names[option.value] = option.text;
-}
-
-// get profile info and registertaion
-const profile_form = document.getElementById("profile-setup-form");
-
 // get the profile elements
+const profile_form = document.getElementById("profile-setup-form");
 const profileButton = document.getElementById("profile-button");
 const profileDropdown = document.getElementById("profile-dropdown");
 const view_your_profile = document.getElementById("view-user-profile");
@@ -64,7 +57,7 @@ const published_posts = document.getElementById("publish-post");
 const postFeedback = document.getElementById("post-feedback");
 const cardLayout = document.querySelector("#post-card-layout .publish-post-card");
 
-// getting the profile posts
+// get profile post elements
 const myPosts = document.getElementById("my-posts");
 const noPosts = document.getElementById("stu-no-posts");
 
@@ -75,11 +68,10 @@ const studentCount = document.getElementById("students-count");
 const studentTemplate = document.getElementById("complete-student-card");
 const followProfile = document.getElementById("follow-profile");
 
-// retrive the registeration for elements
+// get the registration form elements
 const registerForm = document.getElementById('register-form');
 const registerFeedback = document.getElementById('success-message');
 const profileFeedback = document.getElementById("profile-feedback");
-let registration_data;
 const registration_photo = document.getElementById('profile-image');
 const backToRegistration = document.getElementById('back-to-registration');
 
@@ -98,21 +90,26 @@ const book_results = document.getElementById("book-results");
 const book_template = document.getElementById("book-template");
 const recommend_books = document.getElementById("recommend-books");
 
-// Improve grammer - AI feature
+// get elements for AI grammar feature
 const improve_grammar = document.getElementById("improve-grammar");
 const post_description = document.getElementById("post-description");
 
-// save selected student and filters
+// declaring global variables
 let selectedStudent = null;
 let appliedFilters = new URLSearchParams();
-
-// store the post information
 let discussionCode = "";
-
-// save student information
 let signedInStudent = null;
-let profileReturnPage = "home";
+let registration_data;
 
+// save the community names from dropdown
+const community_names = {};
+for (const option of post_community.options) {
+    community_names[option.value] = option.text;
+}
+
+///////////////////////////
+// Page Navigation section
+///////////////////////////
 function switch_page(page_id){
 
     // hide all the pages
@@ -120,7 +117,7 @@ function switch_page(page_id){
         page.hidden = page.id !== page_id;
     }
 
-    // display the selected tab affect
+    // display the selected tab effect
     for (const button of navbar_buttons) {
         button.classList.toggle("active", button.dataset.page === page_id);
     }
@@ -144,11 +141,9 @@ function switch_page(page_id){
     }
 
     else if (page_id === "campus-resources") {
-        load_weather();
+        load_weather();AC
     }
     
-    // hide dashbaord from home page
-    document.querySelector(".navbar-links").hidden = page_id === "home"; 
 }
 
 // switch the pages when the button is clicked
@@ -171,7 +166,8 @@ document.getElementById("explore-more").onclick = function () {
 ///////////////////////////////////
 // SignUp page Logic
 ////////////////////////////////////
-// Login and signup switching logic
+
+// login and signup switching logic
 signup_button.onclick = function () {
     form_checkbox.checked = false;
 };
@@ -201,18 +197,18 @@ cancel_post_button.onclick = function () {
 };
 
 ///////////////////////////////////
-//  Save and load Commnuity Info
+//  Save and load Community Info
 ///////////////////////////////////
-// get the community information
+
 let communities = [];
 let active_community = null;
 let joined_only = false;
 
 
-// get the communites from the server
-// Get community membership information
+// function to get the communities from server
 async function load_communities() {
 
+    // sending request to server
     const response = await fetch("/M01041173/communities");
 
     if (!response.ok) {
@@ -222,35 +218,36 @@ async function load_communities() {
 
     communities = await response.json();
 
-    // Get community information from HTML
+    // loop throught the communities
     for (const item of communities) {
 
+        // finding the matching communities
         const card = community_grid.querySelector('[data-code="' + item.code + '"]');
 
         if (!card) {
             continue;
         }
 
+        // store the community info
         item.card = card;
         item.name = card.querySelector("h3").textContent;
         item.description = card.querySelector("p").textContent;
         item.category = card.querySelector(".community-category").textContent;
         item.bannerImage = card.querySelector("img").src;
 
-        // Display member count
+        // display the member count
         card.querySelector(".member-count").textContent = item.memberCount;
 
-        // Join or leave community
+        // update join or leave button
         const button = card.querySelector(".join-community");
         join_leave_community(button, item);
 
-        // View community
         card.querySelector(".view-community").onclick = function () {
             active_community = item;
             switch_page("community-section");
         };
 
-        // Update community details after joining or leaving
+        // updating community info after joining or leaving
         if (active_community) {
             if (active_community.code === item.code) {
                 active_community = item;
@@ -259,21 +256,23 @@ async function load_communities() {
         }
     }
 
+    // show the communities based on filter
     display_communities();
 }
 
 
-// Search and filter communities
+// Display communities based on filter
 function display_communities() {
 
+    // get the values
     const search = community_search.value.toLowerCase().trim();
     const category = category_filter.value;
 
-    // Display selected tab
+    // show the selected tab
     joined_tab.classList.toggle("active", joined_only);
     discover_tab.classList.toggle("active", !joined_only);
 
-    // Loop through communities
+    // loop over the communities
     for (const item of communities) {
 
         const card = item.card;
@@ -282,17 +281,17 @@ function display_communities() {
             continue;
         }
 
-        // Display joined or available communities
+        // showing the joined or available communities
         card.hidden = item.joined !== joined_only;
 
-        // Search communities
+        // searching community by name and description
         const text = item.name + " " + item.description;
 
         if (!text.toLowerCase().includes(search)) {
             card.hidden = true;
         }
 
-        // Filter by category
+        // filter communities by category
         if (category) {
             if (item.category !== category) {
                 card.hidden = true;
@@ -301,29 +300,26 @@ function display_communities() {
     }
 }
 
+// function to join or leave a community
 function join_leave_community(button, item) {
-    let request_method;
 
-    // check if student already joined the community
+    // update community membership status
+    button.classList.toggle("joined", item.joined);
+
+    let request_method = "POST";
+
     if (item.joined) {
-        button.textContent = "Leave community";
-        button.classList.add("joined");
         request_method = "DELETE";
     }
-    else {
-        button.textContent = "Join community";
-        button.classList.remove("joined");
-        request_method = "POST";
-    }
 
-    // join or leave community button 
+    // join or leave community button
     button.onclick = async function () {
 
-        // create the url
+        // create the url and send to the server
         const url = "/M01041173/communities/" + item.code + "/members";
-        const response = await fetch(url, {method: request_method}); // send request to server
+        const response = await fetch(url, {method: request_method}); 
 
-        // reload after sucessful update
+        // reload after successful update
         if (response.ok) {
             await load_communities();
         }
@@ -374,7 +370,7 @@ joined_tab.onclick = function () {
     display_communities();
 };
 
-// show available  communites
+// show available communites
 discover_tab.onclick = function () {
     joined_only = false;
     display_communities();
@@ -388,8 +384,8 @@ discover_tab.onclick = function () {
 // open and create discussion form
 discussion_button.onclick = function () {
 
-    discussionCode = active_community.code;
 
+    discussionCode = active_community.code;
     post_community.value = discussionCode;
     post_community.disabled = true;
 
@@ -410,6 +406,7 @@ post_search.oninput = function () {
 // show the post content
 function create_post_card(post, view) {
 
+    // get the post card from html
     const card = cardLayout.cloneNode(true);
     const author = post.author;
 
@@ -425,6 +422,7 @@ function create_post_card(post, view) {
 
     // show the post date and time
     const date = new Date(post.createdAt);
+    card.querySelector("time").dateTime = date.toISOString();
     card.querySelector("time").textContent = date.toLocaleString("en-GB");
 
     // show the post details
@@ -452,11 +450,12 @@ function display_media(card, media) {
     file.hidden = false;
 }
 
-/////////////////////////////
-// get the follow requests
-/////////////////////////////
+/////////////////////////////////
+//  follow request notifications
+////////////////////////////////
 async function load_requests() {
 
+    // get the follow requests 
     const response = await fetch("/M01041173/requests");
 
     if (!response.ok) {
@@ -467,30 +466,34 @@ async function load_requests() {
 
     // clear out the previous requests
     request_list.replaceChildren();
-    no_requests.hidden = requests.length > 0; // show message
+    no_requests.hidden = requests.length > 0; // hide message
 
     // display each follow request
     for (const student of requests) {
 
+        // get the card from html
         const card = request_template.content.cloneNode(true);
         card.querySelector(".request-name").textContent = student.name;
 
         // accept the follow request
         card.querySelector(".accept-request").onclick = async function () {
 
+            // sending accept request to the server 
             const url = "/M01041173/requests/" + student._id;
             const result = await fetch(url, {method: "POST"});
 
+            // reloading the request after update
             if (result.ok) {
                 load_requests();
             }
         };
 
+        // show request in the card
         request_list.appendChild(card);
     }
 }
 
-// ppen the notification bell
+// open the notification bell
 notifications.ontoggle = function () {
     if (notifications.open) {
         load_requests();
@@ -524,6 +527,7 @@ function like_post(card, post, view) {
 // display the post comments
 function display_comments(card, post) {
 
+    // get the cards from html
     const comments = card.querySelector(".post-comments");
     const list = card.querySelector(".comment-list");
     const template = document.getElementById("comment-template");
@@ -546,7 +550,7 @@ function display_comments(card, post) {
     }
 }
 
-// add a comment
+// function to add a comment
 function add_comment(card, post, view) {
 
     const form = card.querySelector(".comment-form");
@@ -565,7 +569,7 @@ function add_comment(card, post, view) {
         // send the comment text
         const url = "/M01041173/contents/" + post._id + "/comments";
 
-        update_post(card, view, url, "POST", {text: text});
+        update_post(card, view, url, "POST", {text});
     };
 }
 
@@ -622,7 +626,6 @@ function post_filters(view) {
     if (post_search.value.trim()) {
             filters.set("q", post_search.value.trim());
         }
-
     }
 
     return filters;
@@ -637,7 +640,7 @@ async function load_posts(view) {
 
     let list = published_posts;
 
-    // choose where to display the osts
+    // choose where to display the posts
     if (["mine", "student"].includes(view)) {
         list = myPosts;
     }
@@ -699,7 +702,7 @@ registration_photo.onchange = function () {
         document.getElementById("user-pic").src = image;
 
         // display the image and hide the plus icon
-        document.getElementById("profile-pic").style.display = "block";
+        document.getElementById("profile-pic").classList.add("visible");
         document.getElementById("plus-icon").hidden = true;
     }
 };
@@ -763,11 +766,11 @@ post_form.onsubmit = async function (event) {
 
     event.preventDefault();
 
-    // gettting the post information
+    // getting the post information
     const post = {
         community: post_community.value,
         question: document.getElementById("post-question").value,
-        description: document.getElementById("post-description").value
+        description: post_description.value
     };
 
     // clear out old messages
@@ -825,7 +828,7 @@ backToRegistration.onclick = function () {
     display_page("login");
 };
 
-// retrive the registered users info
+// retrieve the registration information
 registerForm.onsubmit = async function (event) {
 
     event.preventDefault();
@@ -843,11 +846,11 @@ registerForm.onsubmit = async function (event) {
 
     registerFeedback.textContent = "";
 
-    // get the passords
+    // get the passwords
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirm-password").value;
 
-    //  ensure both passowrds match
+    //  ensure both passwords match
     if (password !== confirmPassword) {
         registerFeedback.textContent = "Invalid! passwords do not match.";
         return;
@@ -863,7 +866,7 @@ registerForm.onsubmit = async function (event) {
         phone: document.getElementById("phone-number").value.replace(/\s/g, "")
     };
 
-    // check thr date of birth
+    // check the date of birth
     const dob = registration_data.dob;
     const current_year = new Date().getFullYear();
     const birth_year = Number(dob.slice(0, 4));
@@ -1055,7 +1058,7 @@ function studentDetails(user) {
 //////////////////////////////////////
 async function load_user_profile() {
 
-    // get profile informatiom
+    // get profile information
     const response = await fetch("/M01041173/profile");
     const user = await response.json();
 
@@ -1096,7 +1099,6 @@ view_your_profile.onclick = function () {
     followProfile.hidden = true;
 
     // redirect back to homepage
-    profileReturnPage = "home";
     selectedStudent = null;
 
     // display the profile info
@@ -1126,7 +1128,6 @@ studentFilters.onreset = function () {
 
     studentSearch.value = "";
     appliedFilters = new URLSearchParams();
-
     search_users();
 };
 
@@ -1135,7 +1136,7 @@ studentSearch.oninput = search_users;
 // search and filter the classmates
 async function search_users() {
 
-    // search and get mathcing resutls
+    // search and get matching results
     appliedFilters.set("q", studentSearch.value.trim());
     const response = await fetch("/M01041173/users?" + appliedFilters);
 
@@ -1201,11 +1202,8 @@ function follow_profile_button(button, student, feedback) {
         const url = "/M01041173/follow/" + student.id;
         let method = "POST";
 
-        if (student.following) {
-            method = "DELETE";
-        }
-
-        if (student.requested) {
+        // check if student followed or request already
+        if (student.following || student.requested) {
             method = "DELETE";
         }
 
@@ -1245,7 +1243,6 @@ async function open_student_profile(id) {
 
     // Store selected student
     selectedStudent = id;
-    profileReturnPage = "program";
 
     // displaying the follow button
     followProfile.hidden = false;
@@ -1258,9 +1255,6 @@ async function open_student_profile(id) {
     load_posts("student");
 }
 
-// Check login status
-checkLogin();
-
 ////////////////////////////////
 // Setup the user profile
 ////////////////////////////////
@@ -1269,7 +1263,7 @@ profile_form.onsubmit = function (event) {
     event.preventDefault();
     const fields = new FormData(profile_form);
 
-    // Add profile information to registration data
+    // adding the profile information to registration data
     registration_data.profile = {
         programme: fields.get("programme"),
         year: fields.get("year"),
@@ -1286,8 +1280,8 @@ profile_form.onsubmit = function (event) {
 ////////////////////
 async function register_user() {
 
-    // Upload profile picture
-    const photo = document.getElementById("profile-image").files[0];
+    // pluoad profile picture
+    const photo = registration_photo.files[0];
 
     if (photo) {
         try {
@@ -1309,16 +1303,16 @@ async function register_user() {
     });
  
 
-    // Display the error message
+    // show the error message
     if (!response.ok) {
         const result = await response.json();
         profileFeedback.textContent = result.error;
         return;
     }
 
-    // Clear the registeration data
+    // remove the registration data
     registerForm.reset();
-    document.getElementById("profile-pic").style.display = "none";
+    document.getElementById("profile-pic").classList.remove("visible");
     document.getElementById("plus-icon").hidden = false;
     profile_form.reset();
     registration_data = null;
@@ -1395,11 +1389,6 @@ search_book.onclick = async function () {
     }
 };
 
-//////////////////////////
-// AI integration feature
-//////////////////////////
-
-// improve the grammer in post
 ////////////////////////////////
 // AI Integration
 ////////////////////////////////
@@ -1433,7 +1422,7 @@ improve_grammar.onclick = async function () {
     postFeedback.textContent = "";
 };
 
-// recommend user a books via AI
+// recommend books to the user via AI
 recommend_books.onclick = async function () {
 
     const response = await fetch("/M01041173/recommend-books");
@@ -1451,8 +1440,9 @@ recommend_books.onclick = async function () {
 };
 
 ////////////////////////////////
-// Reveal password function
+// show password function
 ////////////////////////////////
+
 const eye_buttons = document.querySelectorAll(".eye-icon");
 
 // show or hide passwords
@@ -1461,26 +1451,21 @@ for (const button of eye_buttons) {
     button.onclick = function () {
 
         const password = document.getElementById(button.dataset.password);
-        const image = button.querySelector("img");
-
-        // select the eye icon colour
-        let colour = "-black";
-
-        if (password.id === "login-password") {
-            colour = "";
-        }
 
         // show the password
         if (password.type === "password") {
             password.type = "text";
-            image.src = "images/eye-off" + colour + ".svg";
-            image.alt = "Hide password";
+            button.classList.add("visible");
+            button.setAttribute("aria-label", "Hide password");
         }
         else {
             // hide the password
             password.type = "password";
-            image.src = "images/eye" + colour + ".svg";
-            image.alt = "Show password";
+            button.classList.remove("visible");
+            button.setAttribute("aria-label", "Show password");
         }
     };
 }
+
+// Check login status
+checkLogin();

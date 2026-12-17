@@ -1,3 +1,4 @@
+// declare all the modules required
 import { MongoClient, ServerApiVersion, ObjectId } from 'mongodb';
 import express from 'express';
 import bodyParser from 'body-parser';
@@ -5,20 +6,14 @@ import fileUpload from 'express-fileupload';
 import { v4 as uuid } from 'uuid';
 import expressSession from 'express-session';
 import axios from 'axios';
+
 export class Database{
 
     // MongoDB database and client
     #database;
     #client;
 
-    constructor(userName, password, databaseName, url){
-
-        // encode username and password
-        const encodedUsername = encodeURIComponent(userName);
-        const encodedPassword = encodeURIComponent(password);
-
-        // build atlas URI from connection details
-         const connectionURI =url
+    constructor(databaseName){
 
         // create client
         this.#client = new MongoClient(connectionURI, {
@@ -71,7 +66,7 @@ async get_profile_info(userId) {
     };
 }
 
-// find classmates and display their info
+// find classmates to display their info
 async find_students(userId, query) {
 
     // get the user info
@@ -85,11 +80,7 @@ async find_students(userId, query) {
     }
 
     // find if user follows anyone
-    let following = [];
-
-    if (user.following) {
-        following = user.following;
-    }
+    const following = user.following || [];
 
     // get the pending follow requests
     let requested = [];
@@ -184,7 +175,7 @@ async add_post(post) {
     return post;
 }
 
-// Get the public information of a student
+// get post creator information
 async get_author(userId) {
 
     const collection = this.#database.collection('users');
@@ -193,12 +184,14 @@ async get_author(userId) {
         return null;
     }
 
+    // get the user from server
     const user = await collection.findOne({_id: new ObjectId(userId)});
 
     if (user === null) {
         return null;
     }
 
+    // returning the required information
     return {
         _id: user._id,
         name: user.name,
@@ -208,56 +201,49 @@ async get_author(userId) {
 }
 
 
-// Get posts from MongoDB
-async getPosts(userId, view, community, studentId, search) {
+// retrive the posts from server
+async get_posts(userId, view, community, studentId, search) {
 
-    const users = this.#database.collection('users');
-    const posts = this.#database.collection('posts');
+    // get the collections
+    const users = this.#database.collection("users");
+    const posts = this.#database.collection("posts");
 
-    // Find the logged-in user
+    // get info of logged-in student
     const user = await users.findOne({_id: new ObjectId(userId)});
 
-    if (user === null) {
+    if (!user) {
         return [];
     }
 
-    // Get the list of people the user follows
-    let following = [];
-
-    if (user.following) {
-        following = user.following;
-    }
-
+    const following = user.following || [];
     const query = {};
 
-    // Get my posts
-    if (view === 'mine') {
+    // filtering posts based on selected page
+    if (view === "mine") {
         query.userId = userId;
     }
 
-    // Get another student's posts
-    if (view === 'student') {
+    else if (view === "student") {
 
         if (!following.includes(studentId)) {
             return [];
         }
+
         query.userId = studentId;
     }
 
-    // get posts of people i follow 
-    if (view === 'following') {
+    else if (view === "following") {
         query.userId = {$in: following};
     }
 
-    // Get community posts
+    // filter the posts by community
     if (community) {
         query.community = community;
     }
 
-    // Search posts
+    // searching a post
     if (search) {
-
-        const text = new RegExp(RegExp.escape(search), 'i');
+        const text = new RegExp(RegExp.escape(search), "i");
 
         query.$or = [
             {question: text},
@@ -265,50 +251,30 @@ async getPosts(userId, view, community, studentId, search) {
         ];
     }
 
-    // Get posts starting with the newest
+    // get the latest posts
     const result = await posts.find(query).sort({_id: -1}).toArray();
 
-    // Loop through each post
     for (const post of result) {
 
-        // Get post author
+        // getting the post owner's information
         post.author = await this.get_author(post.userId);
 
-        // Check if the post belongs to the logged-in user
-        post.mine = post.userId === userId;
-
-        // Check if the user follows the author
-        post.following = following.includes(post.userId);
-
-        // Get post creation date
-        if (!post.createdAt) {
-            post.createdAt = post._id.getTimestamp();
-        }
-
-        // Get post likes
-        if (!post.likes) {
-            post.likes = [];
-        }
-
+        // getting post likes
         post.likeCount = post.likes.length;
         post.liked = post.likes.includes(userId);
 
         delete post.likes;
 
-        // Get post comments
-        if (!post.comments) {
-            post.comments = [];
-        }
-
+        // retrive post owner's information
         for (const comment of post.comments) {
 
             const student = await this.get_author(comment.userId);
 
-            if (student === null) {
-                comment.name = 'Former student';
+            if (student) {
+                comment.name = student.name;
             }
             else {
-                comment.name = student.name;
+                comment.name = "Former student";
             }
         }
     }
@@ -316,59 +282,67 @@ async getPosts(userId, view, community, studentId, search) {
     return result;
 }
 
+
 // Like a post
 async like_post(id, userId) {
 
+    // get the collection and required info
     const collection = this.#database.collection('posts');
-
     const query = {_id: new ObjectId(id)};
-    const update = {$addToSet: {likes: userId}};
+    const update = {    $addToSet: {likes: userId}};
 
+    // send the update to server
     return await collection.updateOne(query, update);
 }
 
+// Unlike a post
 async unlike_post(id, userId) {
 
+    // get the collection and required info
     const collection = this.#database.collection('posts');
-
     const query = {_id: new ObjectId(id)};
     const update = {$pull: {likes: userId}};
 
+    // send the update to server
     return await collection.updateOne(query, update);
 }
 
-// Add a comment to a post
+// Adding a comment to a post
 async add_comment(id, userId, text) {
 
     const collection = this.#database.collection('posts');
 
-    // Store comment information
+    // storing the comment information
     const comment = {
         userId: userId,
         text: text,
         createdAt: new Date()
     };
 
+    // find the post and add comment
     const query = {_id: new ObjectId(id)};
     const update = {$push: {comments: comment}};
 
+    // update the post
     return await collection.updateOne(query, update);
 }
 
-// Follow or unfollow a student
+// follow or unfollow a student
 async follow_user(userId, authorId, follow) {
 
     const collection = this.#database.collection('users');
 
-    // Find student
+    // find the student to follow
     const student = await collection.findOne({
         _id: new ObjectId(authorId)
     });
 
+    // ensure student exsist
     if (student === null) {
         return false;
     }
 
+    // finding logged in user
     const query = {_id: new ObjectId(userId)};
 
     let update;
@@ -383,60 +357,70 @@ async follow_user(userId, authorId, follow) {
         update = {$pull: {following: authorId, requested: authorId}};
     }
 
+    // update statu
     await collection.updateOne(query, update);
 
     return true;
 }
 
-// get the follow requests
+// get the pending follow requests
 async get_requests(userId) {
 
+    // get user collection and required info
     const collection = this.#database.collection("users");
     const query = {requested: userId};
     const options = {projection: {name: 1, username: 1}};
 
+    // return the request
     return await collection.find(query, options).toArray();
 }
 
-// Accept follow request
+// functiont to accept follow request
 async accept_request(userId, studentId) {
 
+    // get collection and required info
     const collection = this.#database.collection("users");
     const query = {
         _id: new ObjectId(studentId),
         requested: userId
     };
+
+    // add student to following and remove request
     const update = {
         $addToSet: {following: userId},
         $pull: {requested: userId}
     };
 
+    // update the collection 
     return await collection.updateOne(query, update);
-}
-
-async close() {
-    await this.#client.close();
-}
-
-}
+}}
 
 // set database using the variables from .env
 const db = new Database(
     process.env.MONGODB_USERNAME,
-    process.env.MONGODB_PASSWORD,
-    process.env.MONGODB_DATABASE,
     process.env.MONGODB_URI
 );
 
+// connecting to mongodb
 await db.connect();
+
+/////////////////////////
+// Setting up express
+/////////////////////////
 
 const app = express();
 
-
+// configuring the express routes
 app.use('/M01041173/uploads', express.static('uploads'));
-app.use(express.static('public'));
+app.use('/M01041173', express.static('public'));
 app.use(bodyParser.json());
 
+// show the id in the url
+app.get('/', (request, response) => {
+    response.redirect('/M01041173/');
+});
+
+// configuring the session for user
 app.use(
     expressSession({
         secret: 'flink',
@@ -450,27 +434,23 @@ app.use(
 app.post('/M01041173/register-session', (request, response) => {
 
     request.session.registering = true;
-
-    response.send({
-        message: "Registration has been started."
-    });
+    response.send({message: "Registration has been started."});
 });
 
-const uploadedFiles = new Map();
 
+// store uploaded file info & configure file upload limits
+const uploadedFiles = new Map();
 const upload = fileUpload({
     createParentPath: true,
     limits: { fileSize: 20 * 1024 * 1024, files: 1 },
     abortOnLimit: true
 });
 
-// upload the image and video
+// routes for uploading posts & profile pics
 app.post('/M01041173/upload', require_login, upload, save_file);
-
-// upload registered user's profile pic
 app.post('/M01041173/profile-upload', registration_session, upload, save_file);
 
-// check the session
+// check the user's session status
 function registration_session(request, response, next) {
 
     if (request.session.registering) {
@@ -480,7 +460,6 @@ function registration_session(request, response, next) {
         response.status(401).send({error: "Error please register first!"});
     }
 }
-
 
 // save the uploaded file
 function save_file(request, response) {
@@ -568,21 +547,25 @@ function require_login(request, response, next) {
     next();
 }
 
-// Communities
-app.get('/M01041173/communities', require_login, get_communities);
+// get the communities
+app.get('/M01041173/communities', require_login, async (request, response) => {
+
+    try {
+        const userId = request.session.userId;
+        const communities = await db.get_communities(userId);
+        response.send(communities);
+
+    } catch (error) {
+        response.status(500).send({ error: 'Error unable to load communities.' });
+    }
+
+});
+
+// routes to join or leave a community 
 app.post('/M01041173/communities/:code/members', require_login, change_membership);
 app.delete('/M01041173/communities/:code/members', require_login, change_membership);
 
-async function get_communities(request, response) {
-    try {
-        const communities = await db.get_communities(request.session.userId);
-        response.send(communities);
-    } catch (error) {
-        response.status(500).send({ error: 'Could not load communities.' });
-    }
-}
-
-// get follow notifications
+// get the pending follow notifications
 app.get("/M01041173/requests", require_login, async (request, response) => {
 
     const userId = request.session.userId;
@@ -653,7 +636,7 @@ app.get('/M01041173/feed', require_login, async (request, response) => {
             return response.status(400).send({error: "Error invalid community."});
         }
     }
-    const posts = await db.getPosts(userId, "following", community);
+    const posts = await db.get_posts(userId, "following", community);
 
     response.send(posts);
 });
@@ -661,9 +644,9 @@ app.get('/M01041173/feed', require_login, async (request, response) => {
 
 async function create_post(request, response) {
     const userId = request.session.userId;
-    const data = request.body ?? {};
-    if (typeof data.community !== 'string') {
-        return response.status(400).send({ error: 'Choose a community.' });
+    
+    if (typeof data.question !== 'string') {
+        return response.status(400).send({error: 'Please enter a question.'});
     }
 
     if (typeof data.description !== 'string') data.description = '';
@@ -722,7 +705,7 @@ async function get_posts(request, response) {
         if (typeof community !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
     }
     try {
-        const posts = await db.getPosts(request.session.userId, view, community, studentId, search.trim());
+        const posts = await db.get_posts(request.session.userId, view, community, studentId, search.trim());
         response.send(posts);
     } catch (error) {
         response.status(500).send({ error: 'Could not load posts.' });

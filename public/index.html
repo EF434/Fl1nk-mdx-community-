@@ -224,7 +224,10 @@
 
                     <div class="community-bottom">
                         <span><span class="member-count">0</span> members</span>
-                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="join-community">
+                            <span class="join-text">Join community</span>
+                            <span class="leave-text">Leave community</span>
+                        </button>
                         <button type="button" class="view-community">View</button>
                     </div>
                 </div>
@@ -241,7 +244,10 @@
 
                     <div class="community-bottom">
                         <span><span class="member-count">0</span> members</span>
-                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="join-community">
+                            <span class="join-text">Join community</span>
+                            <span class="leave-text">Leave community</span>
+                        </button>
                         <button type="button" class="view-community">View</button>
                     </div>
                 </div>
@@ -258,7 +264,10 @@
 
                     <div class="community-bottom">
                         <span><span class="member-count">0</span> members</span>
-                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="join-community">
+                            <span class="join-text">Join community</span>
+                            <span class="leave-text">Leave community</span>
+                        </button>
                         <button type="button" class="view-community">View</button>
                     </div>
 
@@ -276,7 +285,10 @@
 
                     <div class="community-bottom">
                         <span><span class="member-count">0</span> members</span>
-                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="join-community">
+                            <span class="join-text">Join community</span>
+                            <span class="leave-text">Leave community</span>
+                        </button>
                         <button type="button" class="view-community">View</button>
                     </div>
                 </div>
@@ -289,7 +301,7 @@
 
             <!-- Community page banner section -->
             <div class="comunity-banner">
-                <img id="community-page-img" alt="Community banner">
+                <img id="community-page-img" src="images/ai-comminity.png"  alt="Community banner">
                 <span id="community-category" class="community-category category-style"></span>
                 <span class="space-line"> | </span>
                 <span>Members: <span id="community-members"></span></span>
@@ -298,10 +310,12 @@
             <section class="discussion-box">
 
                 <!-- community information-->
-                <h2 id="community-title"></h2>
+                <h2 id="community-title">Community</h2>
                 <button type="button" id="membership-button" class="follow-author">
-                    Join community
+                    <span class="join-text">Join community</span>
+                    <span class="leave-text">Leave community</span>
                 </button>
+                
                 <p id="membership-status"></p>
 
                 <!-- Add a post in community-->
@@ -375,10 +389,10 @@
                     <template id="complete-student-card">
                         <div class="student-card">
                             <div class="student-info">
-                                <img alt="">
+                                <img src="images/default_pic.png" alt="Default Student picture">
                                 <div>
                                     <!-- Display profile info -->
-                                    <h3> </h3>
+                                    <h3>Student Name</h3>
                                     <p>@<span class="student-handle"></span></p>
                                     <p class="student-course"></p>
                                     <p class="student-location"></p>
@@ -425,7 +439,7 @@
                     <!-- Profile information -->
                     <div class="stu-profile-info">
                         <span id="stu-profile-status" hidden></span>
-                        <h1 id="stu-profile-name"></h1>
+                        <h1 id="stu-profile-name">Student Name</h1>
                         <p id="stu-profile-programme"></p>
                         <p id="stu-profile-year-campus"></p>
                     </div>
@@ -504,9 +518,9 @@
                         <!-- Post author information -->
                         <div class="post-author">
                             <img class="author-photo" src="/images/default_pic.png" alt="Profile picture">
-                            <h1 class="author-name">Student Name</h1>
+                            <p class="author-name">Student Name</p>
                             <p class="author-handle"></p>
-                            <time></time>
+                            <time datetime="2026-01-01"></time>
                         </div>
 
                         <div class="publish-post">
@@ -519,7 +533,7 @@
                         <h3 class="post-question"></h3>
                         <p class="post-description"></p>
 
-                        <img class="post-image" alt="Image attached to this post" hidden>
+                        <img class="post-image" src="images/default_pic.png" alt="Image attached to this post" hidden>
                         <video class="post-video" controls preload="metadata" hidden></video>
 
                         <!-- Post engagement section -->
@@ -689,7 +703,8 @@
 
                             <!-- eye icon for password-->
                             <button type="button" class="eye-icon" data-password="password">
-                                <img src="images/eye-black.svg" alt="Show password">
+                                <img class="show-eye" src="images/eye-black.svg" alt="Show password">
+                                <img class="hide-eye" src="images/hide-eye-brown.svg" alt="Hide password">
                             </button>
                         </div>
                         <p class="error-message" id="password-error"></p>
@@ -702,7 +717,8 @@
                             <input type="password" id="confirm-password" placeholder="Confirm Password" required>
 
                             <button type="button" class="eye-icon" data-password="confirm-password">
-                                <img src="images/eye-black.svg" alt="Show password">
+                                <img class="show-eye" src="images/eye-black.svg" alt="Show password">
+                                <img class="hide-eye" src="images/hide-eye-black.svg" alt="Hide password">
                             </button>
                         </div>
                         <p class="error-message" id="confirm-password-error"></p>
@@ -741,7 +757,8 @@
                         <input type="password" id="login-password" placeholder="Password" required>
                         <!-- password eye icon -->
                         <button type="button" class="eye-icon" id="eye-icon" data-password="login-password">
-                            <img src="images/eye.svg" alt="Show password">
+                            <img  class="show-eye" src="images/eye.svg" alt="Show password">
+                            <img class="hide-eye" src="images/hide-eye-brown.svg" alt="Hide password">
                         </button>
                     </div>
 
@@ -883,7 +900,7 @@
                 <p id="post-attachment-status" role="status" hidden></p>
 
                 <!-- preview the uploaded image -->
-                <img id="post-preview" alt="Uploaded post image" hidden>
+                <img id="post-preview" src="images/default_pic.png" alt="Uploaded post image" hidden>
 
             </div>
 
