@@ -1,20 +1,12 @@
-
-// Page sections
-const program_page = document.getElementById('program');
-const post_page = document.getElementById('create-post');
-
 // home page and login/register page switching logic
 const form_checkbox = document.getElementById("checkbox");
 const home_view = document.getElementById('home-view');
 const login_register_page = document.getElementById('auth-page');
 const profile_setup_page = document.getElementById('profile-page');
-const back_home_buttons = document.querySelectorAll('.back-home');
 const navbar_buttons = document.querySelectorAll("nav button[data-page]");
 
 // community page logic
-const community_page = document.getElementById('community-section');
-const back_to_communities = document.getElementById('back-to-communites');
-let pages = document.querySelectorAll('.page');
+const pages = document.querySelectorAll('.page');
 const signup_button = document.getElementById("show-signup");
 const login_button = document.getElementById("show-login");
 
@@ -49,6 +41,7 @@ const community_status = document.getElementById('membership-status');
 // community dropdowns
 const post_community = document.getElementById('post-community');
 const feed_community = document.getElementById('feed-comunity');
+const post_search = document.getElementById("post-search");
 
 // get the communit names
 const community_names = {};
@@ -64,7 +57,6 @@ const profileButton = document.getElementById("profile-button");
 const profileDropdown = document.getElementById("profile-dropdown");
 const view_your_profile = document.getElementById("view-user-profile");
 const classmateList = document.querySelector(".student-cards");
-const profileBackButton = document.getElementById("back-to-classmates");
 const profile_status = document.getElementById("stu-profile-status");
 
 // get the post elements
@@ -104,6 +96,11 @@ const book_search = document.getElementById("book-search");
 const search_book = document.querySelector(".search-book");
 const book_results = document.getElementById("book-results");
 const book_template = document.getElementById("book-template");
+const recommend_books = document.getElementById("recommend-books");
+
+// Improve grammer - AI feature
+const improve_grammar = document.getElementById("improve-grammar");
+const post_description = document.getElementById("post-description");
 
 // save selected student and filters
 let selectedStudent = null;
@@ -162,16 +159,14 @@ for (const button of navbar_buttons) {
     };
 }
 
-// // back to home button
-// for (const button of back_home_buttons) {
+// show the classmates and communities page
+document.getElementById("find-classmates").onclick = function () {
+    switch_page("program");
+};
 
-//     button.onclick = function () {
-//         login_register_page.hidden = true;
-//         profile_setup_page.hidden = true;
-//         home_view.hidden = false;
-//         switch_page('home');
-//     };
-// }
+document.getElementById("explore-more").onclick = function () {
+    switch_page("feed");
+};
 
 ///////////////////////////////////
 // SignUp page Logic
@@ -385,10 +380,6 @@ discover_tab.onclick = function () {
     display_communities();
 };
 
-back_to_communities.onclick = function () {
-    switch_page("feed"); 
-};
-
 /////////////////////////
 // community discussion
 /////////////////////////
@@ -408,6 +399,11 @@ discussion_button.onclick = function () {
 
 // filter posts based on community
 feed_community.onchange = function () {
+    load_posts();
+};
+
+// searching the posts
+post_search.oninput = function () {
     load_posts();
 };
 
@@ -620,6 +616,13 @@ function post_filters(view) {
         if (feed_community.value !== "all") {
             filters.set("community", feed_community.value);
         }
+    
+
+    // search a post 
+    if (post_search.value.trim()) {
+            filters.set("q", post_search.value.trim());
+        }
+
     }
 
     return filters;
@@ -644,7 +647,17 @@ async function load_posts(view) {
     }
 
     // get the posts 
-    const response = await fetch("/M01041173/contents?" + post_filters(view));
+    let url = "/M01041173/contents?";
+
+    if (view === "following") {
+
+        if (post_search.value.trim() === "") {
+            url = "/M01041173/feed?";
+        }
+    }
+
+
+    const response = await fetch(url + post_filters(view));
 
     if (!response.ok) {
         list.textContent = "Error! could not load posts.";
@@ -678,12 +691,16 @@ registration_photo.onchange = function () {
 
     const photo = registration_photo.files[0]; // get pic
 
-    // display the picture
     if (photo) {
         const image = URL.createObjectURL(photo);
 
+        // display the picture
         document.getElementById("profile-pic").src = image;
         document.getElementById("user-pic").src = image;
+
+        // display the image and hide the plus icon
+        document.getElementById("profile-pic").style.display = "block";
+        document.getElementById("plus-icon").hidden = true;
     }
 };
 
@@ -712,17 +729,22 @@ post_form.onreset = function () {
 
 
 // upload the image or video
-async function uploadMedia(file) {
+async function uploadMedia(file, url) {
 
     // add the file
     const form_data = new FormData();
     form_data.append('media', file);
 
     // send the file to server
-    const response = await fetch('/M01041173/upload', {
+    const response = await fetch(url, {
         method: 'POST',
         body: form_data
     });
+
+    // checking the size of file
+    if (response.status === 413) {
+        throw new Error("Error file size should be under 20 MB.");
+    }
 
     // getting server response
     const result = await response.json();
@@ -757,7 +779,7 @@ post_form.onsubmit = async function (event) {
         const file = media_input_button.files[0];
 
         if (file) {
-            post.mediaUrl = await uploadMedia(file);
+            post.mediaUrl = await uploadMedia(file, "/M01041173/upload");
         }
 
         // send the post to the server
@@ -804,9 +826,22 @@ backToRegistration.onclick = function () {
 };
 
 // retrive the registered users info
-registerForm.onsubmit = function (event) {
+registerForm.onsubmit = async function (event) {
 
     event.preventDefault();
+
+    // regex for registration validations 
+    const name_regex = /^[a-zA-Z\s'-]+$/;
+    const username_regex = /^[a-zA-Z0-9_]{3,10}$/;
+    const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const password_regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{6,}$/;
+    const phone_regex = /^\+9715\d{8}$/;
+
+    for (const error of registerForm.querySelectorAll(".error-message")) {
+        error.textContent = "";
+    }
+
+    registerFeedback.textContent = "";
 
     // get the passords
     const password = document.getElementById("password").value;
@@ -827,6 +862,60 @@ registerForm.onsubmit = function (event) {
         dob: document.getElementById("user_dob").value,
         phone: document.getElementById("phone-number").value.replace(/\s/g, "")
     };
+
+    // check thr date of birth
+    const dob = registration_data.dob;
+    const current_year = new Date().getFullYear();
+    const birth_year = Number(dob.slice(0, 4));
+
+    // Check user full name
+    if (name_regex.test(registration_data.name) === false) {
+        document.getElementById("user-name-error").textContent = "Please enter your fullname";
+        return;
+    }
+
+    // check username
+    if (username_regex.test(registration_data.username) === false) {
+        document.getElementById("username-error").textContent = "Please enter a username";
+        return;
+    }
+
+    // check email
+    if (email_regex.test(registration_data.email) === false) {
+        document.getElementById("email-error").textContent = "Please enter your email";
+        return;
+    }
+
+    // validate user's password with regex
+    if (!password_regex.test(registration_data.password)) {
+        document.getElementById("password-error").textContent = "Password must be 6+ characters with uppercase, lowercase & a number";
+        return;
+    }
+
+    // Check phone number
+    if (!phone_regex.test(registration_data.phone)) {
+        document.getElementById("number-error").textContent = "Invalid UAE number. E.g., +971523080212";
+        return;
+    }
+
+    // Date of birth validations
+    if (dob === "") {
+        document.getElementById("dob-error").textContent = "Please enter your date of birth.";
+        return;
+    }
+
+    if (birth_year >= current_year) {
+        document.getElementById("dob-error").textContent = "Please enter a date from a previous year.";
+        return;
+    }
+
+    // start the registration session
+    const response = await fetch("/M01041173/register-session", {method: "POST"});
+
+    if (!response.ok) {
+        registerFeedback.textContent = "Error! unable to start registration.";
+        return;
+    }
 
     display_page("profile");
 };
@@ -1109,7 +1198,7 @@ function follow_profile_button(button, student, feedback) {
 
     button.onclick = async function () {
 
-        const url = "/M01041173/following/" + student.id;
+        const url = "/M01041173/follow/" + student.id;
         let method = "POST";
 
         if (student.following) {
@@ -1169,12 +1258,6 @@ async function open_student_profile(id) {
     load_posts("student");
 }
 
-// Return to previous page
-profileBackButton.onclick = function () {
-    myPosts.replaceChildren();
-    switch_page(profileReturnPage);
-};
-
 // Check login status
 checkLogin();
 
@@ -1207,7 +1290,15 @@ async function register_user() {
     const photo = document.getElementById("profile-image").files[0];
 
     if (photo) {
-        registration_data.profileImageUrl = await uploadMedia(photo);
+        try {
+            registration_data.profileImageUrl = await uploadMedia(
+                photo, "/M01041173/profile-upload"
+            );
+        }
+        catch (error) {
+            profileFeedback.textContent = error.message;
+            return;
+        }
     }
 
     // send the user details to the server
@@ -1226,6 +1317,10 @@ async function register_user() {
     }
 
     // Clear the registeration data
+    registerForm.reset();
+    document.getElementById("profile-pic").style.display = "none";
+    document.getElementById("plus-icon").hidden = false;
+    profile_form.reset();
     registration_data = null;
 
     // display the login page
@@ -1299,3 +1394,93 @@ search_book.onclick = async function () {
         book_results.appendChild(card);
     }
 };
+
+//////////////////////////
+// AI integration feature
+//////////////////////////
+
+// improve the grammer in post
+////////////////////////////////
+// AI Integration
+////////////////////////////////
+
+// improve post grammar
+improve_grammar.onclick = async function () {
+
+    const description = post_description.value.trim();
+
+    if (!description) {
+        postFeedback.textContent = "Please enter a description.";
+        return;
+    }
+
+    // sending description to the server
+    const response = await fetch("/M01041173/grammar", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({description: description})
+    });
+
+    if (!response.ok) {
+        postFeedback.textContent = "Could not improve grammar.";
+        return;
+    }
+
+    const result = await response.json();
+
+    // show the updated description
+    post_description.value = result.grammar;
+    postFeedback.textContent = "";
+};
+
+// recommend user a books via AI
+recommend_books.onclick = async function () {
+
+    const response = await fetch("/M01041173/recommend-books");
+
+    if (!response.ok) {
+        book_results.textContent = "Could not recommend books.";
+        return;
+    }
+
+    const result = await response.json();
+
+    // reusing the existing book search
+    book_search.value = result.topic;
+    search_book.click();
+};
+
+////////////////////////////////
+// Reveal password function
+////////////////////////////////
+const eye_buttons = document.querySelectorAll(".eye-icon");
+
+// show or hide passwords
+for (const button of eye_buttons) {
+
+    button.onclick = function () {
+
+        const password = document.getElementById(button.dataset.password);
+        const image = button.querySelector("img");
+
+        // select the eye icon colour
+        let colour = "-black";
+
+        if (password.id === "login-password") {
+            colour = "";
+        }
+
+        // show the password
+        if (password.type === "password") {
+            password.type = "text";
+            image.src = "images/eye-off" + colour + ".svg";
+            image.alt = "Hide password";
+        }
+        else {
+            // hide the password
+            password.type = "password";
+            image.src = "images/eye" + colour + ".svg";
+            image.alt = "Show password";
+        }
+    };
+}

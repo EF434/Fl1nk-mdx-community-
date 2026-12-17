@@ -1,81 +1,86 @@
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-        <!-- Meta Declarations for the Home page-->
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <!-- Provide the title name-->
-        <title>V1sionOS</title>
-        <!-- Add a favicon and link external CSS file-->
-        <link rel="icon" href="images/favicon.png" type="image/png">
-        <link rel="stylesheet" href="style.css">
-        <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Lilita+One&family=Playwrite+BE+WAL+Guides&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    
-    </head>
-    <body>
+<!DOCTYPE html>
+<html lang="en">
 
+<head>
+    <!-- Meta Declarations for the Home page-->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Provide the title name-->
+    <title>FL1NK</title>
+    <!-- Add a favicon and link external CSS file-->
+    <link rel="icon" href="images/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/style.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Lilita+One&family=Playwrite+BE+WAL+Guides&display=swap"
+        rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- Home Page -->
     <div id="home-view" hidden>
         <header class="page-header">
-        <div class="header-items">
-            <a class="fl1nk-logo" href="#home">
-            <img class="fl1nk-side-logo" src="images/logo.png" alt="FL1NK logo">
-            
-            </a>
+            <div class="header-items">
 
-            <nav class="nav-links">
-                <ul>
-                    <li>
-                        <button type="button" class="active-button" data-page="home"
-                        onclick="switch_page('home')"> Home
+                <!-- Navigation bar styling -->
+                <a class="fl1nk-logo" href="#home">
+                    <img class="fl1nk-side-logo" src="images/logo.png" alt="FL1NK logo">
+                </a>
+
+                <nav class="nav-links">
+                    <ul>
+                        <li>
+                            <button type="button" class="active-button" data-page="home"> Home</button>
+                        </li>
+                        <li>
+                            <button type="button" data-page="feed"> Dashboard</button>
+                        </li>
+                    </ul>
+                </nav>
+
+                <!-- User Account controls -->
+                <div class="account-controls">
+                    <div id="logged-in-user" hidden>
+
+                        <details id="notifications">
+                            <!-- Follow Notifications Feature-->
+                            <summary>
+                                <img src="images/notifications-img.svg" alt="Notifications Icon">
+                            </summary>
+
+                            <div class="notification-dropdown">
+                                <h3 id="follow-request">Follow requests</h3>
+                                <p id="no-requests">No new follow requests</p>
+                                <div id="request-list"></div>
+                            </div>
+
+                        </details>
+
+                        <!-- Show user profile  and dropdown -->
+                        <button id="profile-button" type="button">
+                            <img id="user-picture" src="images/default_pic.png" alt="Profile picture">
+                            <span id="profile-username"></span>
                         </button>
-                    </li>
-                    <li>                
-                        <button type="button" data-page="feed"
-                        onclick="switch_page('feed')"> Dashboard
-                        </button>
-                    </li>
-                </ul>
-            </nav>
 
-
-            <div class="account-controls">
-                <div id="logged-in-user" hidden>
-
-                    <details id="notifications">
-                        <summary>
-                            <ion-icon name="notifications-outline"></ion-icon>
-                        </summary>
-
-                        <div class="notification-dropdown">
-                            <h3>Follow request</h3>
-                            <p id="no-requests">No new request</p>
-                            <div id="request-list"></div>
+                        <div id="profile-dropdown" hidden>
+                            <button id="view-user-profile" type="button">
+                                <img src="images/person-icon.svg" width="20" alt="">
+                                My profile
+                            </button>
                         </div>
-                    </details>
-                    <button id="profile-button" type="button">
-                        <img id="user-picture" src="images/default_pic.png" alt="">
-                        <span id="profile-username"></span>
-                    </button>
-
-                    <div id="profile-dropdown" hidden>
-                        <button id="view-user-profile" type="button">
-                            <ion-icon name="person-outline"></ion-icon>
-                            <ion-icon name="chevron-down-outline"></ion-icon>
-                            My profile  
-                        </button>
                     </div>
+
+                    <!-- Logout button -->
+                    <button class="position" id="logout-button" type="button">Log out</button>
+                    <p id="logout-feedback" role="status"></p>
+
                 </div>
-
-            <button class="position" id="logout-button" type="button">Log out</button>
-            <p id="logout-feedback" role="status"></p>      
-
             </div>
-            
-        </div>
 
         </header>
 
+        <!-- Dashboard Navigation sections -->
         <nav class="navbar-links">
             <button id="nav-feed" data-page="feed" type="button">Communities</button>
             <button id="nav-program" data-page="program" type="button">Program Classmates</button>
@@ -86,6 +91,7 @@
         <main class="home-page">
             <section id="home" class="page">
                 <div class="hero-banner">
+                    <!-- Home page banner and content-->
                     <div class="banner-content">
                         <a class="fl1nk-img"><img src="images/logo-image.png" alt="Fl1nk Logo"></a>
                         <a class="mdx-img"><img src="images/mdx-logo.png" alt="Fl1nk Logo"></a>
@@ -94,89 +100,96 @@
                     </div>
                     <a class="effect-img"><img src="images/effect.png" alt="Fl1nk Logo"></a>
 
+                    <!-- Banner buttons -->
                     <div class="banner-buttons">
-                        <button class ="button-1" onclick="switch_page('program')" alt="Find Classmates button"> Find Classmates</button>
-                        <button class ="button-2" onclick="switch_page('feed')" alt="Explore Feed"> Explore More</button>
+                        <button type="button" class="button-1" id="find-classmates"> Find Classmates</button>
+                        <button type="button" class="button-2" id="explore-more">Explore More</button>
                     </div>
+
                 </div>
-                    <section class="information-cards" id="infomation-cards">
+                <!-- Explore communities cards-->
+                <section class="information-cards" id="infomation-cards">
                     <h2> Explore communities</h2>
-                    
+
                     <div class="community-cards">
                         <div class="community-card">
-                        <img src="images/discover.png" alt="Discover Communities Image">
-                        <h3> Discover <br> communities</h3>
-                    </div>
+                            <img src="images/discover.png" alt="Discover Communities Image">
+                            <h3> Discover <br> communities</h3>
+                        </div>
 
-                    <div class="community-card">
-                        <img src="images/classmates.png" alt="Discover Communities Image">
-                        <h3> Find <br> classmates</h3>
-                    </div>
+                        <div class="community-card">
+                            <img src="images/classmates.png" alt="Discover Communities Image">
+                            <h3> Find <br> classmates</h3>
+                        </div>
 
-                    <div class="community-card">
-                        <img src="images/events.png" alt="Discover Communities Image">
-                        <h3> See what's <br> happening</h3>
+                        <div class="community-card">
+                            <img src="images/events.png" alt="Discover Communities Image">
+                            <h3> See what's <br> happening</h3>
                         </div>
                     </div>
-            </section>
+                </section>
 
-            <section class="student-reviews">
-                <h2>What's happening on FL1NK</h2>
+                <!-- Student review section cards-->
+                <section class="student-reviews">
+                    <h2>What's happening on FL1NK</h2>
 
-                <div class="stu-cards">
-                    <div class="stu-card">
-                        <img src="images/brian.png" alt="User Profile Image">
-                        <h3> Which community do you recommend joining?</h3>
-                        <p> I would highly recommend joing the MCS society as<br>
-                            it really helped me learn more about the tech domain
-                        </p>
-                        <span> - Matt Jacks</span>
+                    <div class="stu-cards">
+                        <div class="stu-card">
+                            <img src="images/brian.png" alt="User Profile Image">
+                            <h3> Which community do you recommend joining?</h3>
+                            <p> I would highly recommend joining the MCS society as<br>
+                                it really helped me learn more about the tech domain
+                            </p>
+                            <span> - Matt Jacks</span>
+                        </div>
+                        <div class="stu-card">
+                            <img src="images/emma.png" alt="User Profile Image">
+                            <h3> What was the benefits of joining Fl1nk?</h3>
+                            <p> I really love how you can meet people from different courses
+                                just by simply searching in courses, I met my start up founders from
+                                different fields because of fl1nk</p>
+                            <span> - Emma Brown</span>
+                        </div>
                     </div>
-                    <div class="stu-card">
-                        <img src="images/emma.png" alt="User Profile Image">
-                        <h3> What was the benefits of joing Fl1nk?</h3>
-                        <p> I really love how you can meet people from different courses
-                            just by simply searching in courses, I met my start up founders from
-                            different fields because of fl1nk</p>
-                        <span> - Emma Brown</span>
-                    </div>
-                </div>
-            </section>
-            <footer>
-                
-                <!-- Add footer section with icons, redirect user to the social media pages  -->
-                <ul class="social-icons">
-                    <li><a href="https://www.facebook.com/"><ion-icon name="logo-facebook"></ion-icon></a></li>
-                    <li><a href="https://x.com/"><ion-icon name="logo-twitter"></ion-icon></a></li>
-                    <li><a href="https://www.instagram.com/"><ion-icon name="logo-instagram"></ion-icon></a></li>
-                </ul>
-                <!-- Addedd copyright text-->
-                <p class="copyright-text">© 2026 FL1NK. All rights reserved.</p>
-            </footer>
+                </section>
+                <footer>
 
-            </section> 
+                    <!-- Add footer section with icons, redirect user to the social media pages  -->
+                    <ul class="social-icons">
+                        <li><a href="https://www.facebook.com/"> <img src="images/logo-facebook.svg" alt="Facebook">
+                            </a></li>
+                        <li><a href="https://x.com/"> <img src="images/logo-twitter.svg" alt="Twitter"> </a></li>
+                        <li><a href="https://www.instagram.com/"> <img src="images/logo-instagram.svg" alt="Instagram">
+                            </a></li>
+                    </ul>
+                    <!-- Added copyright text -->
+                    <p class="copyright-text">© 2026 FL1NK. All rights reserved.</p>
+                </footer>
+
+            </section>
         </main>
-        
-    
-        
 
         <section id="feed" class="page">
+
+            <!-- Community Banner Content -->
             <div class="feed-content">
                 <span class="feed-p1"> Discover </span>
-                <span class="feed-p2">  Communities </span>
+                <span class="feed-p2"> Communities </span>
                 <p> Find your classmates, explore your interest, and join the conversation.</p>
                 <img class="banner-img" src="images/feed-banner.png" alt="Feed Banner">
             </div>
 
+            <!-- Community search bar -->
             <form class="community-bar">
+
                 <div class="search-elements">
                     <label> Find a community</label>
                     <div class="search-box">
-                        <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
                         <input type="search" id="community-search" placeholder="Search communities">
                     </div>
                 </div>
 
+                <!-- Community filter bar -->
                 <div class="community-filters">
                     <label>Category</label>
                     <select id="category-filter">
@@ -187,299 +200,286 @@
                         <option value="Other"> Other</option>
                     </select>
                 </div>
+                <!-- reset filters button -->
                 <button type="reset" class="reset-filters"> Reset</button>
-        </form>
+            </form>
 
-        <div class="community-tabs">
-            <button type="button" id="joined-count">Joined</button>
-            <button type="button" id="discover-count" class="active">Discover</button>
-        </div>
-
-             <div class="communities-grid">
-            <div class="community-item" data-code="ai">
-                <div class="community-banner"> 
-                    <img src="images/ai-comminity.png" alt="AI and Data Science community">
-                </div>
-
-                <h3>AI & Data Science</h3>
-                <p>Explore about AI, share projects, and learn together.</p>
-                <span class="community-category">Academic</span>
-
-                <div class="community-bottom">
-                    <span><span class="member-count">0</span> members</span>
-                    <button type="button" class="join-community">Join community</button>
-                    <button type="button" class="view-community">View</button>
-                </div>
+            <!-- community tab buttons -->
+            <div class="community-tabs">
+                <button type="button" id="joined-count">Joined</button>
+                <button type="button" id="discover-count" class="active">Discover</button>
             </div>
 
-            <div class="community-item" data-code="cs">
-                <div class="community-banner">
-                    <img src="images/computer.png" alt="Computer Science community">
+            <div class="communities-grid">
+
+                <!-- AI Community card -->
+                <div class="community-item" data-code="ai">
+                    <div class="community-banner">
+                        <img src="images/ai-comminity.png" alt="AI and Data Science community">
+                    </div>
+
+                    <h3>AI & Data Science</h3>
+                    <p>Explore AI, share projects, and learn together.</p>
+                    <span class="community-category">Academic</span>
+
+                    <div class="community-bottom">
+                        <span><span class="member-count">0</span> members</span>
+                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="view-community">View</button>
+                    </div>
                 </div>
 
-                <h3>Computer Science</h3>
-                <p>Meet classmates, solve problems, and build ideas.</p>
-                <span class="community-category">Academic</span>
+                <!-- Computer Science Community card -->
+                <div class="community-item" data-code="cs">
+                    <div class="community-banner">
+                        <img src="images/computer.png" alt="Computer Science community">
+                    </div>
 
-                <div class="community-bottom">
-                    <span><span class="member-count">0</span> members</span>
-                    <button type="button" class="join-community">Join community</button>
-                    <button type="button" class="view-community">View</button>
+                    <h3>Computer Science</h3>
+                    <p>Meet classmates, solve problems, and build ideas.</p>
+                    <span class="community-category">Academic</span>
+
+                    <div class="community-bottom">
+                        <span><span class="member-count">0</span> members</span>
+                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="view-community">View</button>
+                    </div>
+                </div>
+
+                <!-- MDX Computing Society card -->
+                <div class="community-item" data-code="mcs">
+                    <div class="community-banner pink">
+                        <img src="images/mcs.png" alt="MDX Computing Society community">
+                    </div>
+
+                    <h3>MDX Computing Society</h3>
+                    <p>Connect, collaborate, and exchange business ideas.</p>
+                    <span class="community-category">Events & Workshops</span>
+
+                    <div class="community-bottom">
+                        <span><span class="member-count">0</span> members</span>
+                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="view-community">View</button>
+                    </div>
+
+                </div>
+
+                <!-- MDX Sports Community card -->
+                <div class="community-item" data-code="sports">
+                    <div class="community-banner pink">
+                        <img src="images/mdx-sports.png" alt="MDX Sports Club community">
+                    </div>
+
+                    <h3>MDX Sports Club</h3>
+                    <p>Find teammates, join campus sports, and stay updated on MDX matches and tournaments.</p>
+                    <span class="community-category">Social Activities</span>
+
+                    <div class="community-bottom">
+                        <span><span class="member-count">0</span> members</span>
+                        <button type="button" class="join-community">Join community</button>
+                        <button type="button" class="view-community">View</button>
+                    </div>
                 </div>
             </div>
-
-            <div class="community-item" data-code="mcs">
-                <div class="community-banner pink">
-                    <img src="images/mcs.png" alt="MDX Computing Society community">
-                </div>
-
-                <h3>MDX Computing Society</h3>
-                <p>Connect, collaborate, and exchange business ideas.</p>
-                <span class="community-category">Events & Workshops</span>
-
-                <div class="community-bottom">
-                    <span><span class="member-count">0</span> members</span>
-                    <button type="button" class="join-community">Join community</button>
-                    <button type="button" class="view-community">View</button>
-                </div>
-
-            </div>
-
-            <div class="community-item" data-code="sports">
-                <div class="community-banner pink">
-                    <img src="images/mdx-sports.png" alt="MDX Sports Club community">
-                </div>
-
-                <h3>MDX Sports Club</h3>
-                <p>Find teammates, join campus sports, and stay updated on MDX matches and tournaments.</p>
-                <span class="community-category">Social Activities</span>
-
-                <div class="community-bottom">
-                    <span><span class="member-count">0</span> members</span>
-                    <button type="button" class="join-community">Join community</button>
-                    <button type="button" class="view-community">View</button>
-                </div>
-            </div>
-        </div>
 
         </section>
 
+        <!-- Individual community pages -->
         <section id="community-section" class="page" hidden>
-            <button type="button"  id="back-to-communites" >
-                Back to communities
-            </button>
 
+            <!-- Community page banner section -->
             <div class="comunity-banner">
-                <img id="community-page-img">
+                <img id="community-page-img" alt="Community banner">
                 <span id="community-category" class="community-category category-style"></span>
                 <span class="space-line"> | </span>
                 <span>Members: <span id="community-members"></span></span>
 
             </div>
-                <section class="discussion-box">
+            <section class="discussion-box">
 
-                    <!-- community information-->
-                     <h2 id="community-title"></h2>
-                        <button type="button" id="membership-button" class="follow-author">
-                            Join community
-                        </button>
-                        <p id="membership-status"></p>
+                <!-- community information-->
+                <h2 id="community-title"></h2>
+                <button type="button" id="membership-button" class="follow-author">
+                    Join community
+                </button>
+                <p id="membership-status"></p>
 
-                    <div class="discussion-headers">
-                        <h2> Discussions</h2>
-                        <button type="button" id="discussion-button"> + Create Discussion</button>
-                    </div>
-                    <div id="discussion-posts"></div>
-                </section>
+                <!-- Add a post in community-->
+                <div class="discussion-headers">
+                    <h2> Discussions</h2>
+                    <button type="button" id="discussion-button"> + Create Discussion</button>
+                </div>
 
-            
-
+                <!-- display the posts -->
+                <div id="discussion-posts"></div>
+            </section>
         </section>
 
         <section id="program" class="page">
+            <!-- Classmates page banner content-->
             <div class="feed-content program-pg">
                 <span class="feed-p1"> Find your </span>
-                <span class="feed-p2">  classmates </span>
+                <span class="feed-p2"> classmates </span>
                 <p> Connect with students from your program and across MDX!</p>
                 <img class="banner-img student-img" src="images/classmates-banner.png" alt="Classmates Page Banner">
             </div>
 
-                <div class="students-page">
-                    <form class="students-sidebar" id="classmate-filters">
-                        <h2> Filter students</h2>
+            <!-- Student filter sidebar -->
+            <div class="students-page">
+                <form class="students-sidebar" id="classmate-filters">
 
-                        <div class="year-filter">
-                            <!-- Year -->
-                            <h3>Year of study</h3>
-                            <label><input type="checkbox" name="year" value="IFP"> IFP</label>
-                            <label><input type="checkbox" name="year" value="Year 1"> Year 1</label>
-                            <label><input type="checkbox" name="year" value="Year 2"> Year 2</label>
-                            <label><input type="checkbox" name="year" value="Year 3"> Year 3</label>
-                            <label><input type="checkbox" name="year" value="Alumni"> Alumni</label>
+                    <h2> Filter students</h2>
+                    <div class="year-filter">
 
-                            <label class="program-text" for="filter-programme">Program</label>
+                        <!-- Filter Study Year -->
+                        <h3>Year of study</h3>
+                        <label><input type="checkbox" name="year" value="IFP"> IFP</label>
+                        <label><input type="checkbox" name="year" value="Year 1"> Year 1</label>
+                        <label><input type="checkbox" name="year" value="Year 2"> Year 2</label>
+                        <label><input type="checkbox" name="year" value="Year 3"> Year 3</label>
+                        <label><input type="checkbox" name="year" value="Alumni"> Alumni</label>
 
-                            <select id="filter-programme" name="programme">
-                                <option value="">All programs</option>
-                                <option>AI and Data Science</option>
-                                <option>Business Management</option>
-                                <option>IFP in Computer Science</option>
-                            </select>
-                        </div>
+                        <label class="program-text" for="filter-programme">Program</label>
 
-                        <div class="sidebar-buttons">
-                            <button type="submit" class="apply-filters">Apply filters</button>
-                            <button type="reset">Reset</button>
-                        </div>
-                    
-                    </form>
+                        <!-- Filter students by programme -->
+                        <select id="filter-programme" name="programme">
+                            <option value="">All programs</option>
+                            <option>AI and Data Science</option>
+                            <option>Business Management</option>
+                            <option>IFP in Computer Science</option>
+                        </select>
+                    </div>
 
-                    <div class="search-students">
-                        <div class="search-box">
-                            <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
-                            <input type="search" id="student-search" placeholder="Find Student by Name or Username">
-                        </div>
+                    <!-- Sidebar filter buttons -->
+                    <div class="sidebar-buttons">
+                        <button type="submit" class="apply-filters">Apply filters</button>
+                        <button type="reset">Reset</button>
+                    </div>
 
-                        <div class="students-info">
-                            <span id="students-count">0 Students Found</span>
-                        </div>
+                </form>
 
-                        <div class="student-cards"></div>
-                            <template id="complete-student-card">
-                                <div class="student-card">
-                                    <div class="student-info">
-                                    <img alt="">
-                                    <div>
-                                        <h3> </h3>
-                                            <p>@<span class="student-handle"></span></p>
-                                            <p class="student-course"></p>
-                                            <p class="student-location"></p>
-                                    </div>
-                                </div>
-                                <div class="hobbies"></div>
-                                <p class="stu-bio"></p>
+                <div class="search-students">
 
-                                <div class="card-buttons">
-                                    <button class="view-student-profile">View Profile</button>
-                                    <button class="message-button follow-student">
-                                        <span class="follow-text">Follow</span>
-                                        <span class="requested-text">Requested</span>
-                                        <span class="unfollow-text">Unfollow</span>
-                                    </button>
+                    <!-- Search student bar -->
+                    <div class="search-box">
+                        <img src="images/search-icon.svg" alt="Search Icon">
+                        <input type="search" id="student-search" placeholder="Find Student by Name or Username">
+                    </div>
+
+                    <div class="students-info">
+                        <span id="students-count">0 Students Found</span>
+                    </div>
+
+                    <!-- Student Profile Cards-->
+                    <div class="student-cards"></div>
+                    <template id="complete-student-card">
+                        <div class="student-card">
+                            <div class="student-info">
+                                <img alt="">
+                                <div>
+                                    <!-- Display profile info -->
+                                    <h3> </h3>
+                                    <p>@<span class="student-handle"></span></p>
+                                    <p class="student-course"></p>
+                                    <p class="student-location"></p>
                                 </div>
                             </div>
-                            </template>
+                            <div class="hobbies"></div>
+                            <p class="stu-bio"></p>
 
-                            <!-- Follow request card -->
-                            <template id="request-template">
-                                <div class="request-card">
-                                    <span class="request-name"></span>
-                                    <button type="button" class="accept-request">Accept</button>
-                                </div>
-                            </template>
+                            <!-- Profile card buttons -->
+                            <div class="card-buttons">
+                                <button class="view-student-profile">View Profile</button>
+                                <button class="message-button follow-student">
+                                    <span class="follow-text">Follow</span>
+                                    <span class="requested-text">Requested</span>
+                                    <span class="unfollow-text">Unfollow</span>
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- follow requests card -->
+                    <template id="request-template">
+                        <div class="request-card">
+                            <span class="request-name"></span>
+                            <button type="button" class="accept-request">Accept</button>
+                        </div>
+                    </template>
                 </div>
-
-                
             </div>
 
         </section>
-         <section id="student-profile" class="page" hidden>
-            <button type="button"  id="back-to-classmates"  class="back-button">
-                Back to communities
-            </button>
+        <!-- User profile page-->
+        <section id="student-profile" class="page" hidden>
 
+            <!-- Profile Content-->
             <div class="stu-profile-card">
                 <div class="student-cover">
-                    <img src="images/student-profile.png">
+                    <img src="images/student-profile.png" alt="Student profile banner">
                 </div>
 
-            <div class="stu-profile-content">
-                <img id="stu-profile-pic" src="images/default_pic.png" alt="Student profile">
+                <div class="stu-profile-content">
+                    <img id="stu-profile-pic" src="images/default_pic.png" alt="Student profile">
 
-                <div class="stu-profile-info">
-                    <span id="stu-profile-status" hidden></span>
-                    <h1 id="stu-profile-name"></h1>
-                    <p id="stu-profile-programme"></p>
-                    <p id="stu-profile-year-campus"></p>
-                </div>
-
-                <button type="button" id="follow-profile" hidden>
-                    <span class="follow-text">Follow</span>
-                    <span class="requested-text">Requested</span>
-                    <span class="unfollow-text">Unfollow</span>
-                </button>
-            </div>
-        </div>
-
-
-        <div class="stu-profile-details">
-            <section class="about-student">
-                <h2>About</h2>
-                <p id="student-bio"></p>
-
-                <h2>Interests</h2>
-                <div id="student-interests" class="hobbies"></div>
-            </section>
-
-            <section class="stu-profile-posts">
-                <h2>Recent Posts</h2>
-                <p id="stu-no-posts" hidden>No posts yet.</p>
-                <div id="my-posts"></div>
-            </section>
-        </div>
-                    
-        </section>
-        <section id="user-messages" class="page" hidden>
-            <div class="message-page">
-                <div class="message-sidebar">
-                    <h1>Messages</h1>
-                </div>
-
-                <div class="user-conversations">
-                    <img src="brian.png" alt="">
-                    <div>
-                        <span>User</span>
+                    <!-- Profile information -->
+                    <div class="stu-profile-info">
+                        <span id="stu-profile-status" hidden></span>
+                        <h1 id="stu-profile-name"></h1>
+                        <p id="stu-profile-programme"></p>
+                        <p id="stu-profile-year-campus"></p>
                     </div>
+
+                    <!-- Profile follow status -->
+                    <button type="button" id="follow-profile" hidden>
+                        <span class="follow-text">Follow</span>
+                        <span class="requested-text">Requested</span>
+                        <span class="unfollow-text">Unfollow</span>
+                    </button>
                 </div>
             </div>
-            
-            <section class="message-chat">
-                <div class="message-chat-header">
-                    <img src="images/brian.png">
-                    <div>
-                        <h2>User</h2>
-                        <p class="message-online">● Online</p> 
-                    </div>
-                </div>
 
-                <div class="no-messages">
-                     <p>No messages yet.</p>
-                </div>
+            <!-- Profile About section-->
+            <div class="stu-profile-details">
 
-                <div class="message-bar">
-                    <input type="text" placeholder="Send a message">
-                    <button type="button"> Send</button>
-                </div>
-            </section>
+                <section class="about-student">
+                    <h2>About</h2>
+                    <p id="student-bio"></p>
+                    <h2>Interests</h2>
+                    <div id="student-interests" class="hobbies"></div>
+                </section>
+
+                <!-- User recent posts-->
+                <section class="stu-profile-posts">
+                    <h2>Recent Posts</h2>
+                    <p id="stu-no-posts" hidden>No posts yet.</p>
+                    <div id="my-posts"></div>
+                </section>
+            </div>
+
         </section>
 
         <section id="create-post" class="page">
 
+            <!-- Feed page banner content-->
             <div class="feed-content program-pg">
                 <span class="feed-p1"> Start a </span>
-                <span class="feed-p2">  discussion </span>
+                <span class="feed-p2"> discussion </span>
                 <p> Ask a question and share ideas with students across MDX!</p>
                 <img class="banner-img device-img" src="images/post-banner.png" alt="Classmates Page Banner">
             </div>
 
             <section>
+                <!-- Feed section -->
                 <div class="feed-bar">
                     <div class="feed-tabs">
                         <button type="button" class="feed-tab active"> Following</button>
                     </div>
 
                     <div class="feed-actions">
-                        <!-- search the posts -->
+                        <!-- search the posts and in communities -->
+                        <input type="search" id="post-search" placeholder="Find a post" maxlength="120">
+
                         <select id="feed-comunity">
                             <option value="all"> All communities</option>
                             <option value="ai"> AI and Data Science</option>
@@ -489,132 +489,164 @@
                         </select>
                     </div>
 
+                    <!-- create post button -->
                     <div class="create-post-button">
                         <button type="button" id="create-post-button"> + Create post</button>
                     </div>
-                </div>
-                <div id="publish-post"></div>
 
+                </div>
+
+                <div id="publish-post"></div>
+                <!-- Published post card -->
                 <div id="post-card-layout" hidden>
                     <div class="publish-post-card">
 
+                        <!-- Post author information -->
                         <div class="post-author">
-                            <img class="author-photo"  src="/images/default_pic.png" alt="Profile picture">
+                            <img class="author-photo" src="/images/default_pic.png" alt="Profile picture">
                             <h1 class="author-name">Student Name</h1>
                             <p class="author-handle"></p>
                             <time></time>
                         </div>
+
                         <div class="publish-post">
                             <h1 class="post-header">
                                 <span class="post-community-option"></span>
                             </h1>
-                            <button type="button" class="delete-post-button" hidden>Delete</button>
                         </div>
 
+                        <!-- Post content-->
                         <h3 class="post-question"></h3>
                         <p class="post-description"></p>
 
                         <img class="post-image" alt="Image attached to this post" hidden>
                         <video class="post-video" controls preload="metadata" hidden></video>
 
+                        <!-- Post engagement section -->
                         <div class="post-engagement">
-                                    <button type="button" class="like-post">
-                                        <ion-icon name="heart-outline"></ion-icon>
-                                        <span class="like-text">Like</span>
-                                        <span class="liked-text">Liked</span>
-                                        <span class="like-count"></span>
-                                    </button>
+                            <button type="button" class="like-post">
+                                <img class="heart-icon" src="images/heart-icon.svg" alt="">
+                                <span class="like-text">Like</span>
+                                <span class="liked-text">Liked</span>
+                                <span class="like-count"></span>
+                            </button>
 
-                                    <button type="button" class="show-comments">
-                                        Comments (<span class="comment-count"></span>)
-                                    </button>
-                        </div> 
-                        <div class="post-comments" hidden>
-                            
-                            <div class="comment-list"></div>
-                                 <form class="comment-form">
-                                    <input type="text" placeholder="Reply to the post" maxlength="500" required>
-                                    <button type="submit">Send</button>
-                                </form>
-                            </div>
-                            <p class="post-error"></p>
+                            <button type="button" class="show-comments">
+                                Comments (<span class="comment-count"></span>)
+                            </button>
                         </div>
+
+                        <!-- comment on post -->
+                        <div class="post-comments" hidden>
+
+                            <!-- create a comment -->
+                            <div class="comment-list"></div>
+                            <form class="comment-form">
+                                <input type="text" placeholder="Reply to the post" maxlength="500" required>
+                                <button type="submit">Send</button>
+                            </form>
+                        </div>
+                        <p class="post-error"></p>
                     </div>
+                </div>
             </section>
 
         </section>
 
+        <!-- Campus resources section -->
+        <section id="campus-resources" class="page">
 
-         <section id="campus-resources" class="page">
+            <!-- Page banner content-->
             <div class="feed-content program-pg">
                 <span class="feed-p1"> Campus </span>
-                <span class="feed-p2">  Resources </span>
+                <span class="feed-p2"> Resources </span>
                 <p> Check Dubai’s weather and find books for your studies.</p>
                 <img class="banner-img device-img" src="images/recources-banner.png" alt="Campus Resources Image">
             </div>
 
-                <div class="campus-recources-grid">
+            <div class="campus-recources-grid">
 
-                    <div class="campus-weather-card">
-                        <h2> Dubai Weather</h2>
-                        <p class="weather-location">Dubai, UAE</p>
-                        <span class="weather-icon"><ion-icon name="partly-sunny-outline"></ion-icon></span>
-                        <p id="weather-temperature"></p>
-                        <p id="weather-status"></p>
+                <!-- Display current weather card-->
+                <div class="campus-weather-card">
+
+                    <!-- display the information -->
+                    <h2> Dubai Weather</h2>
+                    <p class="weather-location">Dubai, UAE</p>
+                    <span class="weather-icon">
+                        <img src="images/sunny-icon.svg" width="45" alt="Weather">
+                    </span>
+
+                    <p id="weather-temperature"></p>
+                    <p id="weather-status"></p>
+                </div>
+
+                <!-- Recommend book based on user profile card -->
+                <div class="campus-book-card">
+                    <h2>Find Study Books</h2>
+
+                    <!-- Search book bar -->
+                    <label> Topic:</label>
+                    <div class="book-search-bar">
+                        <input type="search" id="book-search" placeholder="Web development book">
+                        <button type="button" class="search-book">Search</button>
                     </div>
 
-                    <div class="campus-book-card">
-                        <h2>Find Study Books</h2>
+                    <!-- AI feature - recommend books -->
+                    <button type="button" class="search-book" id="recommend-books">
+                        <span>✦</span> Recommend Books
+                    </button>
 
-                        <label> Topic:</label>
-                        <div class="book-search-bar">
-                            <input type="search" id="book-search" placeholder="Web development book">
-                            <button type="button" class="search-book">Search
-                                
-                            </button>
-                        </div>
+                    <!-- Display book results card-->
+                    <ul id="book-results">
+                        <template id="book-template">
+                            <li>
+                                <span class="book-icon">
+                                    <img src="images/book-icon.svg" width="20" alt="">
+                                </span>
+                                <span class="book-title"></span>
+                                <p class="book-author"></p>
+                            </li>
+                        </template>
 
-                        <ul id="book-results">
-                            <template id="book-template">
-                                <li>    
-                                    <span class="book-icon"><ion-icon name="book-outline"></ion-icon></span>
-                                     <span class="book-title"></span>
-                                    <p class="book-author"></p>
-                                </li>
-                            </template>
-                        </ul>
-                    </div>
-
+                    </ul>
                 </div>
-         </section>
 
-        </div>
-        <section class="login-register-page" id="auth-page" hidden>
-            <div class="auth-introduction">
-                <canvas id="fl1nk-mascot" width="362" height="500"></canvas>
-                <div class="page-text">
-                    <h1 class="lilita-one-regular">
-                        <span id="first-line"></span>
-                        <br>
-                        <span class="font-styling" id="second-line"></span>
-                    </h1>
-
-                    <p>Meet classmates, explore courses, and <br> join the conversation! </p>
-                </div>
             </div>
+        </section>
+
+    </div>
+
+    <!-- Login Page section-->
+    <section class="login-register-page" id="auth-page" hidden>
+
+        <div class="auth-introduction">
+            <!-- sprite  sheet mascot -->
+            <canvas id="fl1nk-mascot" width="362" height="500"></canvas>
+
+            <!-- page side information-->
+            <div class="page-text">
+                <h1 class="lilita-one-regular">
+                    <span id="first-line"></span>
+                    <br>
+                    <span class="font-styling" id="second-line"></span>
+                </h1>
+                <p>Meet classmates, explore courses, and <br> join the conversation! </p>
+            </div>
+        </div>
 
 
+        <div class="main-section">
 
-            <div class="main-section">
-            <!-- Create a checkbox for dynamic feature-->
+            <!-- Switch between login and registration -->
             <input type="checkbox" id="checkbox">
             <div class="login-register-tabs">
-                <button type="button" id="show-signup" >Register</button>
+                <button type="button" id="show-signup">Register</button>
                 <button type="button" id="show-login">Login</button>
             </div>
+
             <div class="signup">
 
-                <!-- Add Signup heading-->
+                <!-- Add Registration form -->
                 <form id="register-form">
 
                     <!-- Profile Picture -->
@@ -628,43 +660,50 @@
                         <p class="error-message" id="profile-pic-error"></p>
                     </div>
 
-                    <!-- Add Fist name heading-->
+                    <!-- add full name heading-->
                     <div>
                         <label>Full Name</label>
-                        <input type="text" placeholder="Emaan Fatima" id="fullname" required="">
+                        <input type="text" placeholder="Emaan Fatima" id="fullname" required>
                         <p class="error-message" id="user-name-error"></p>
                     </div>
 
-                    <!-- Add Username heading-->
+                    <!-- add username heading-->
                     <div>
                         <label>Username</label>
-                        <input type="text" placeholder="emaans101" id="register-username" required="">
+                        <input type="text" placeholder="emaans101" id="register-username" required>
                         <p class="error-message" id="username-error"></p>
                     </div>
 
-                    <!-- Add Emial heading-->
+                    <!-- adding email -->
                     <div>
                         <label>Email</label>
-                        <input type="email" id="email" placeholder="emaanedu.hw@gmail.com" required="">
+                        <input type="email" id="email" placeholder="emaanedu.hw@gmail.com" required>
                         <p class="error-message" id="email-error"></p>
                     </div>
 
-                    <!-- Add Fist name heading-->
+                    <!-- add password -->
                     <div>
                         <label>Password</label>
                         <div class="login-password-eye">
-                            <input type="password" id="password" placeholder="Password" required="">
-                            <ion-icon name="eye-outline" class="eye-icon" onclick="showPassword(this, 'password')"></ion-icon>
+                            <input type="password" id="password" placeholder="Password" required>
+
+                            <!-- eye icon for password-->
+                            <button type="button" class="eye-icon" data-password="password">
+                                <img src="images/eye-black.svg" alt="Show password">
+                            </button>
                         </div>
                         <p class="error-message" id="password-error"></p>
                     </div>
 
-                    <!-- Confirm Password -->
+                    <!-- add confirm password -->
                     <div>
                         <label>Re-enter Password</label>
                         <div class="login-password-eye">
                             <input type="password" id="confirm-password" placeholder="Confirm Password" required>
-                            <ion-icon class="eye-icon" name="eye-outline" onclick="showPassword(this, 'confirm-password')"></ion-icon>
+
+                            <button type="button" class="eye-icon" data-password="confirm-password">
+                                <img src="images/eye-black.svg" alt="Show password">
+                            </button>
                         </div>
                         <p class="error-message" id="confirm-password-error"></p>
                     </div>
@@ -679,7 +718,7 @@
                     <!-- Add Phone Number -->
                     <div>
                         <label>Contact Number</label>
-                        <input type="tel" id="phone-number" placeholder="+971 00 000 000" required="">
+                        <input type="tel" id="phone-number" placeholder="+971 00 000 000" required>
                         <p class="error-message" id="number-error"></p>
                     </div>
 
@@ -691,7 +730,7 @@
 
             <div class="login">
                 <form id="login-form">
-                    
+
                     <!-- Add email-->
                     <label>Email</label>
                     <input type="email" id="loginEmail" placeholder="Email" required>
@@ -700,7 +739,10 @@
                     <label>Password</label>
                     <div class="login-password-eye">
                         <input type="password" id="login-password" placeholder="Password" required>
-                        <ion-icon name="eye-outline" id="eye-icon" onclick="showPassword(this, 'login-password')"></ion-icon>
+                        <!-- password eye icon -->
+                        <button type="button" class="eye-icon" id="eye-icon" data-password="login-password">
+                            <img src="images/eye.svg" alt="Show password">
+                        </button>
                     </div>
 
                     <!-- submit-->
@@ -711,9 +753,13 @@
         </div>
     </section>
 
-
+    <!-- Complete profile information section-->
     <section class="profile_setup_page" id="profile-page" hidden>
+
+        <!-- Profile information form -->
         <form class="profile-form" id="profile-setup-form">
+
+            <!-- Profile page content-->
             <div class="side-text">
                 <h1 class="lilita-one-regular">
                     <span>Find your people at MDX</span>
@@ -722,143 +768,148 @@
                 <canvas id="profile-mascot" width="250" height="400"></canvas>
             </div>
 
+            <!-- Display user profile-->
             <div class="profile-card">
                 <h2> Complete your profile</h2>
                 <p>Tell us about your studies and interests</p>
                 <button class="profile-button" type="button">
-                    <img id="user-pic" src="images/default_pic.png" alt="">
-                    <span id="username"></span>
+                    <img id="user-pic" src="images/default_pic.png" alt="Profile preview">
                 </button>
 
+                <!-- Get user programme information -->
+                <div class="profile-content">
+                    <label class="program-text field-heading">Program</label>
+                    <select id="students-program" name="programme" required>
+                        <option value="" selected disabled>Select your programme</option>
+                        <option>AI and Data Science</option>
+                        <option>Business Management</option>
+                        <option>IFP in Computer Science</option>
+                    </select>
 
-            <div class="profile-content">
-                <label class="program-text field-heading">Program</label>
-                <select id="students-program" name="programme" required>
-                    <option value="" selected disabled>Select your programme</option>
-                    <option>AI and Data Science</option>
-                    <option>Business Management</option>
-                    <option>IFP in Computer Science</option>
-                </select>
+                    <div class="form-row">
+                        <div>
+                            <!-- Get user year information -->
+                            <label class="field-heading">Year of study</label>
+                            <select id="user-year" name="year" required>
+                                <option value="" selected disabled>Select your year</option>
+                                <option>IFP</option>
+                                <option>Year 1</option>
+                                <option>Year 2</option>
+                                <option>Year 3</option>
+                                <option>Alumni</option>
+                            </select>
+                        </div>
 
-                <div class="form-row">
-                    <div>
-                        <label class="field-heading">Year of study</label>
-                        <select id="user-year" name="year" required>
-                            <option value="" selected disabled>Select your year</option>
-                            <option>IFP</option>
-                            <option>Year 1</option>
-                            <option>Year 2</option>
-                            <option>Year 3</option>
-                            <option>Alumni</option>
-                        </select>
+                        <div>
+                            <!-- Get user campus  -->
+                            <label class="field-heading">Campus</label>
+                            <select id="student-campus" name="campus" required>
+                                <option value="" selected disabled>Select your campus</option>
+                                <option>Dubai Campus</option>
+                                <option>UK Campus</option>
+                                <option>Mauritius Campus</option>
+                            </select>
+                        </div>
+
                     </div>
 
-                    <div>
-                        <label class="field-heading">Campus</label>
-                        <select id="student-campus" name="campus" required>
-                            <option value="" selected disabled>Select your campus</option>
-                            <option>Dubai Campus</option>
-                            <option>UK  Campus</option>
-                            <option>Mauritius Campus</option>
-                        </select>
+                    <!-- User hobbies checkbox -->
+                    <label class="field-heading">Interests</label>
+                    <div class="hobbies">
+                        <label><input type="checkbox" name="hobbies" value="Web Development"> Web Development</label>
+                        <label><input type="checkbox" name="hobbies" value="Sport"> Sport</label>
+                        <label><input type="checkbox" name="hobbies" value="Robotics"> Robotics</label>
+                        <label><input type="checkbox" name="hobbies" value="Design"> Design</label>
+                        <label><input type="checkbox" name="hobbies" value="Events"> Events</label>
+                        <label><input type="checkbox" name="hobbies" value="Book Reading"> Book Reading</label>
+                        <label><input type="checkbox" name="hobbies" value="Content Writing"> Content Writing</label>
                     </div>
 
-                </div>
+                    <!-- User description section -->
+                    <label class="field-heading"> About you</label>
+                    <textarea id="about-you" name="about" maxlength="200" rows="3"></textarea>
 
-                <label class="field-heading">Interests</label>
-                <div class="hobbies">
-                    <label><input type="checkbox" name="hobbies" value="Web Development"> Web Development</label>
-                    <label><input type="checkbox" name="hobbies" value="Sport"> Sport</label>
-                    <label><input type="checkbox" name="hobbies" value="Robotics"> Robotics</label>
-                    <label><input type="checkbox" name="hobbies" value="Design"> Design</label>
-                    <label><input type="checkbox" name="hobbies" value="Events"> Events</label>
-                    <label><input type="checkbox" name="hobbies" value="Book Reading"> Book Reading</label>
-                    <label><input type="checkbox" name="hobbies" value="Content Writing"> Content Writing</label>
-                </div>
-                <label class="field-heading"> About you</label>
-                <textarea id="about-you" name="about" maxlength="200" rows="3">
-
-                </textarea>
+                    <!-- Page buttons-->
                     <p id="profile-feedback" role="status"></p>
                     <button id="back-to-registration" type="button">Back</button>
                     <button class="setup-button" type="submit">Sign Up</button>
                 </div>
             </div>
         </form>
-        </section>
+    </section>
 
-        <div id="post-popup" hidden>
-            <form id="post-card">
-                
-                <h2 id="form-title"> <ion-icon name="create-outline"></ion-icon> Create a Post</h2>
+    <!-- Create post card design -->
+    <div id="post-popup" hidden>
+        <form id="post-card">
 
-                <label> Community</label>
-                <select id="post-community">
-                    <option value="all"> All communities</option>
-                    <option value="ai"> AI and Data Science</option>
-                    <option value="mcs">MDX Computing Society</option>
-                    <option value="cs"> Computer Science</option>
-                    <option value="sports"> MDX Sports Club</option>
-                </select>
+            <!-- Card header-->
+            <h2 id="form-title">
+                <img src="images/creating-post.svg" width="25" alt=""> Create a Post
+            </h2>
 
-                <label> Question</label>
-                <input type="text" id="post-question" 
-                    placeholder="Create a post in a community" required>
-
-                <label> Desciption</label>
-                <textarea id="post-description" rows="4"
-                    placeholder="Tell us about it">
-                </textarea>
-
-                <div class="post-tools">
-                    <label for="post-media">
-                        <i class="bi bi-image" aria-hidden="true"></i>
-                        Add Media
-                    </label>
-            
-
-                    <input type="file" id="post-media"
-                        accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
-                        <p id="post-attachment-status" role="status" hidden></p>
-
-                    <!-- Preview the uploaded image -->
-                    <img id="post-preview" alt="Uploaded post image" hidden>
-
-                </div>
-
-                <p id="post-feedback" role="status"></p>
-                <div class="post-action">
-                    <button type="reset" id="cancel-post">Cancel</button>
-                    <button type="submit" class="post-question">Post</button>
-                </div>
-
-            </form>
-        </div> 
-
-        <template id="comment-template">
-            <p>
-                <strong class="comment-name"></strong>
-                <span class="comment-text"></span>
-            </p>
-        </template>
+            <!-- Select community dropdown -->
+            <label> Community</label>
+            <select id="post-community">
+                <option value="all"> All communities</option>
+                <option value="ai"> AI and Data Science</option>
+                <option value="mcs">MDX Computing Society</option>
+                <option value="cs"> Computer Science</option>
+                <option value="sports"> MDX Sports Club</option>
+            </select>
 
 
-    
-    <!-- Adding external icons for footer in javascript-->
-    <script
-     type="module" 
-     src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.esm.js">
-    </script>
-    <script
-     nomodule 
-     src="https://unpkg.com/ionicons@8.0.13/dist/ionicons/ionicons.js">
-    </script>
+            <label> Question</label>
+            <input type="text" id="post-question" placeholder="Create a post in a community" required>
 
+            <!-- Post description section -->
+            <div class="description-box">
+                <label> Description</label>
+                <textarea id="post-description" rows="4" placeholder="Tell us about it"></textarea>
+
+                <!-- Improve grammar AI feature -->
+                <button type="button" id="improve-grammar" title="Improve Grammar" aria-label="Improve Grammar">
+                    <span>✦</span>
+                </button>
+            </div>
+
+            <!-- media attachment section -->
+            <div class="post-tools">
+                <label for="post-media">
+                    <span>＋</span>Add Media
+                </label>
+
+                <!-- Upload media feature -->
+                <input type="file" id="post-media" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
+                <p id="post-attachment-status" role="status" hidden></p>
+
+                <!-- preview the uploaded image -->
+                <img id="post-preview" alt="Uploaded post image" hidden>
+
+            </div>
+
+            <!-- Post buttons-->
+            <p id="post-feedback" role="status"></p>
+            <div class="post-action">
+                <button type="reset" id="cancel-post">Cancel</button>
+                <button type="submit" class="post-question">Post</button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- Post comment design-->
+    <template id="comment-template">
+        <p>
+            <strong class="comment-name"></strong>
+            <span class="comment-text"></span>
+        </p>
+    </template>
+
+    <!-- Linking javascript files -->
     <script src="js/main.js"> </script>
     <script src="js/fl1nk_animation.js"></script>
     <script src="js/typing_animation.js"></script>
-    
 
+</body>
 
-    </body>
-    </html>
+</html>

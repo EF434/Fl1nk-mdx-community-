@@ -38,6 +38,7 @@ async connect() {
     // prevent no duplicates in the users collection
     const collection = this.#database.collection('users');
     await collection.createIndex({ email: 1 }, { unique: true });
+    await collection.createIndex({ username: 1 }, { unique: true });
 }
 
 // find login users
@@ -156,7 +157,7 @@ async join_community(code, userId) {
 
     // get the community id and add memeber
     const query = {code: code};
-    const update = {$push: {members: userId}};
+    const update = {$addToSet: {members: userId}};
 
     return await collection.updateOne(query, update); // update it
 }
@@ -243,7 +244,7 @@ async getPosts(userId, view, community, studentId, search) {
         query.userId = studentId;
     }
 
-    // Get posts from people I follow
+    // get posts of people i follow 
     if (view === 'following') {
         query.userId = {$in: following};
     }
@@ -321,7 +322,7 @@ async like_post(id, userId) {
     const collection = this.#database.collection('posts');
 
     const query = {_id: new ObjectId(id)};
-    const update = {$push: {likes: userId}};
+    const update = {$addToSet: {likes: userId}};
 
     return await collection.updateOne(query, update);
 }
@@ -431,6 +432,7 @@ await db.connect();
 
 const app = express();
 
+
 app.use('/M01041173/uploads', express.static('uploads'));
 app.use(express.static('public'));
 app.use(bodyParser.json());
@@ -444,6 +446,15 @@ app.use(
     })
 );
 
+// creating a registration session
+app.post('/M01041173/register-session', (request, response) => {
+
+    request.session.registering = true;
+
+    response.send({
+        message: "Registration has been started."
+    });
+});
 
 const uploadedFiles = new Map();
 
@@ -453,8 +464,26 @@ const upload = fileUpload({
     abortOnLimit: true
 });
 
-//Handle POST requests sent to /upload path
-app.post('/M01041173/upload', upload, function(request, response) {
+// upload the image and video
+app.post('/M01041173/upload', require_login, upload, save_file);
+
+// upload registered user's profile pic
+app.post('/M01041173/profile-upload', registration_session, upload, save_file);
+
+// check the session
+function registration_session(request, response, next) {
+
+    if (request.session.registering) {
+        next();
+    }
+    else {
+        response.status(401).send({error: "Error please register first!"});
+    }
+}
+
+
+// save the uploaded file
+function save_file(request, response) {
 
     // check to see if a file has been submitted
     if (!request.files) {
@@ -463,6 +492,11 @@ app.post('/M01041173/upload', upload, function(request, response) {
 
     // get the uploaded file
     let myFile = request.files.media;
+
+    // esnure the file exists
+    if (!myFile) {
+        return response.status(400).send({error: "Files missing"});
+    }
 
     // define the supported image and video formats
     const images = ["image/jpeg", "image/png", "image/webp"];
@@ -478,6 +512,16 @@ app.post('/M01041173/upload', upload, function(request, response) {
     }
     else {
         return response.status(415).send({error: "Error! This file type is not supported"});
+    }
+
+    // only allowing to upload images during registration
+    if (request.path === "/M01041173/profile-upload") {
+
+        if (file_type !== "image") {
+            return response.status(400).send({
+                error: "Error please upload an image."
+            });
+        }
     }
 
     // get file extension
@@ -496,6 +540,11 @@ app.post('/M01041173/upload', upload, function(request, response) {
 
         let url = '/M01041173/uploads/' + newFileName;
 
+        // store the uploaded image in session
+        if (request.path === "/M01041173/profile-upload") {
+            request.session.profileImageUrl = url;
+        }
+
         // store the uploaded file info
        	uploadedFiles.set(url, {url: url,kind: file_type});
 
@@ -506,7 +555,7 @@ app.post('/M01041173/upload', upload, function(request, response) {
             url: url
         });
     });
-});
+}
 
 // ensure a logged in user can access the features
 function require_login(request, response, next) {
@@ -548,13 +597,14 @@ app.post("/M01041173/requests/:id", require_login, async (request, response) => 
     const studentId = request.params.id;
 
     if (!ObjectId.isValid(studentId)) {
-        return response.sendStatus(400);
+        return response.status(400).send({error: "Error invalid request."})
     }
 
     const result = await db.accept_request(userId, studentId);
 
     if (result.matchedCount === 0) {
-        return response.sendStatus(404);
+        return response.status(404).send(
+        {error: "Error! the requested information not found."})
     }
 
     response.send({accepted: true});
@@ -591,6 +641,23 @@ app.delete('/M01041173/contents/:id/likes', change_like);
 app.post('/M01041173/contents/:id/comments', add_comment);
 app.post('/M01041173/follow/:id', require_login, change_follow);
 app.delete('/M01041173/follow/:id', require_login, change_follow);
+
+// retrive the posts of students who you follow
+app.get('/M01041173/feed', require_login, async (request, response) => {
+
+    const userId = request.session.userId;
+    const community = request.query.community;
+
+    if (community !== undefined) {
+        if (typeof community !== "string") {
+            return response.status(400).send({error: "Error invalid community."});
+        }
+    }
+    const posts = await db.getPosts(userId, "following", community);
+
+    response.send(posts);
+});
+
 
 async function create_post(request, response) {
     const userId = request.session.userId;
@@ -639,20 +706,20 @@ async function create_post(request, response) {
 
 async function get_posts(request, response) {
     const search = request.query.q ?? '';
-    if (typeof search !== 'string') return response.sendStatus(400);
-    if (search.length > 120) return response.sendStatus(400);
+    if (typeof search !== 'string') return response.status(400).send({error: "Error invalid request."})
+    if (search.length > 120) return response.status(400).send({error: "Error invalid request."})
     const view = request.query.view ?? 'all';
     const community = request.query.community;
     const studentId = request.query.studentId;
     if (view === 'student') {
-        if (typeof studentId !== 'string') return response.sendStatus(400);
-        if (!ObjectId.isValid(studentId)) return response.sendStatus(400);
+        if (typeof studentId !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
+        if (!ObjectId.isValid(studentId)) return response.status(400).send({error: "Error the request was Invalid!"});
     }
     if (!['all', 'mine', 'following', 'student'].includes(view)) {
         return response.status(400).send({ error: 'Choose a valid feed.' });
     }
     if (community !== undefined) {
-        if (typeof community !== 'string') return response.sendStatus(400);
+        if (typeof community !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
     }
     try {
         const posts = await db.getPosts(request.session.userId, view, community, studentId, search.trim());
@@ -664,7 +731,7 @@ async function get_posts(request, response) {
 
 async function change_like(request, response) {
     const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.sendStatus(400);
+    if (!ObjectId.isValid(id)) return response.status(400).send({error: "Error the request was Invalid!"});
     let result;
 
     if (request.method === "POST") {
@@ -673,36 +740,44 @@ async function change_like(request, response) {
     else {
         result = await db.unlike_post(id, request.session.userId);
     }
-    if (!result.matchedCount) return response.sendStatus(404);
-    response.sendStatus(204);
+    if (!result.matchedCount) return response.status(404).send(
+        {error: "Error! the requested information not found."})
+   
+    response.send({message: "Like has been updated!."});
 }
 
 async function add_comment(request, response) {
     const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.sendStatus(400);
+    if (!ObjectId.isValid(id)) return response.status(400).send({error: "Error the request was Invalid!"});
     const text = request.body?.text;
-    if (typeof text !== 'string') return response.sendStatus(400);
-    if (!text.trim()) return response.sendStatus(400);
-    if (text.length > 500) return response.sendStatus(400);
+    if (typeof text !== 'string') return response.status(400).send({error: "Error the request was Invalid!"});
+    if (!text.trim()) return response.status(400).send({error: "Error the request was Invalid!"});
+    if (text.length > 500) return response.status(400).send({error: "Error the request was Invalid!"});
     const result = await db.add_comment(id, request.session.userId, text.trim());
-    if (!result.matchedCount) return response.sendStatus(404);
-    response.sendStatus(201);
+    if (!result.matchedCount) return response.status(404).send(
+        {error: "Error! the requested information not found."})
+    response.status(201).send({message: "Comment has been added."});
 }
 
 async function change_follow(request, response) {
     const id = request.params.id;
-    if (!ObjectId.isValid(id)) return response.sendStatus(400);
+    if (!ObjectId.isValid(id)) return response.status(400).send({error: "Error the request was Invalid!"});
     const authorId = id.toLowerCase();
-    if (authorId === request.session.userId) return response.sendStatus(400);
+    if (authorId === request.session.userId) return response.status(400).send({error: "Error the request was Invalid!"});
     const found = await db.follow_user(request.session.userId, authorId, request.method === 'POST');
-    if (!found) return response.sendStatus(404);
-    response.sendStatus(204);
+    if (!found) return response.status(404).send(
+        {error: "Error! the requested information not found."})
+        
+    response.send({message: "The follow status has been updated successfully."});
 }
 
 // create express routes for communication between server and client 
 // Find your classmates
 app.get('/M01041173/users', require_login, search_users);
 app.get('/M01041173/users/:id', require_login, get_student_profile);
+
+
+
 
 // Search and filter classmates
 async function search_users(request, response) {
@@ -806,22 +881,10 @@ app.post('/M01041173/users', async (request, response) => {
     const username = data.username.trim();
     const email = data.email.trim().toLowerCase();
     const phone = data.phone;
-
-    // regex for registration validations 
-    const name_regex = /^[a-zA-Z\s'-]+$/;
-    const username_regex = /^[a-zA-Z0-9_]{3,10}$/;
-    const email_regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const password_regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{6,}$/;
-    const phone_regex = /^\+9715\d{8}$/;
-
+    const dob = data.dob;
 
     // set a default profile picture
     let profile_image = '/images/default_pic.png';
-
-    // check thr date of birth
-    const dob = data.dob;
-    const current_year = new Date().getFullYear();
-    const birth_year = Number(dob.slice(0, 4));
 
     // Check profile picture
     if (!data.profileImageUrl) {
@@ -833,6 +896,13 @@ app.post('/M01041173/users', async (request, response) => {
     }
     // get the uploaded image
     const image = uploadedFiles.get(data.profileImageUrl);
+
+    // validate the uploaded image
+    if (data.profileImageUrl !== request.session.profileImageUrl) {
+        return response.status(400).send({
+            error: "Error please upload your profile picture."
+        });
+    }
     
     if (!image) {
         return response.status(400).send({error: "Image not found."});
@@ -843,42 +913,6 @@ app.post('/M01041173/users', async (request, response) => {
     }
 
     profile_image = image.url;
-
-    // Check user full name
-    if (name_regex.test(name) === false) {
-        return response.status(400).send({error: "Please enter your fullname"});
-    }
-
-    // check username
-    if (username_regex.test(username) === false) {
-        return response.status(400).send({error: "Please enter a username"});
-    }
-
-    // check email
-    if (email_regex.test(email) === false) {
-        return response.status(400).send({error: "Please enter your email"});
-    }
-
-    // validate user's password with regex
-    if (!password_regex.test(data.password)) {
-        return response.status(400).send({
-            error: "Password must be 6+ characters with uppercase, lowercase & a number"
-        });
-    }
-
-    // Check phone number
-    if (!phone_regex.test(phone)) {
-        return response.status(400).send({error: "Invalid UAE number. E.g., +971523080212"});
-    }
-
-    // Date of birth validations
-    if (dob === "") {
-        return response.status(400).send({error: "Please enter your date of birth."});
-    }
-
-    if (birth_year >= current_year) {
-        return response.status(400).send({error: "Please enter a date from a previous year."});
-    }
 
     // Get ther user's profile details
     const profile = data.profile;
@@ -921,6 +955,10 @@ app.post('/M01041173/users', async (request, response) => {
         // adding new user to database
         await db.add_user(newUser);
 
+        // finish the registration session
+        delete request.session.registering;
+        delete request.session.profileImageUrl;
+
         // sending update to client
         response.status(201).send({
             registration: true,
@@ -929,10 +967,19 @@ app.post('/M01041173/users', async (request, response) => {
 
     } catch (error) {
 
-        // error handling for duplicates
-        if (error.code === 11000) {
+    // error handling for duplicates
+    if (error.code === 11000) {
+
+        // prevent duplicate username
+        if (error.keyPattern.username) {
+            return response.status(409).send({error: "Invalid this username already exsists"});
+        }
+
+        // prevent duplicate email
+        if (error.keyPattern.email) {
             return response.status(409).send({error: "Invalid this email already exsists"});
         }
+    }
 
         return response.status(500).send({error: "Invalid unable to create the account."});
     }
@@ -1050,7 +1097,7 @@ app.post('/M01041173/grammar', require_login, async (request, response) => {
     // sending the request to Groq
     const result = await axios.post(groq_url, {
 
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-20b",
 
         messages: [
             {role: "user", content: prompt}
@@ -1067,6 +1114,40 @@ app.post('/M01041173/grammar', require_login, async (request, response) => {
 
     response.send({grammar: grammar});
 });
+
+///////////////////
+// Feature 2
+///////////////////
+
+// suggest the user a books based thier profile
+app.get('/M01041173/recommend-books', require_login, async (request, response) => {
+
+    // geting thier profile info
+    const user = await db.get_profile_info(request.session.userId);
+    const programme = user.profile.programme;
+    const year = user.profile.year;
+
+    // prompt for AI recommendation 
+    const prompt = `Recommend one book search topic for a ${year} student studying ${programme}. Return only the topic.`;
+
+    // send the request to groq
+    const result = await axios.post(groq_url, {
+        model: "openai/gpt-oss-20b",
+        messages: [
+            {role: "user", content: prompt}
+        ]
+    }, {
+        headers: {
+            Authorization: "Bearer " + process.env.GROQ_API_KEY
+        }
+    });
+
+    // extract recommendation
+    const topic = result.data.choices[0].message.content;
+
+    response.send({topic: topic});
+});
+
 // starting the server
 app.listen(8080);
 console.log("Listening on port 8080");
