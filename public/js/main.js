@@ -112,6 +112,9 @@ for (const option of post_community.options) {
 ///////////////////////////
 function switch_page(page_id){
 
+    // show the page name in the URL
+    window.location.hash = page_id;
+    
     // hide all the pages
     for (const page of pages) {
         page.hidden = page.id !== page_id;
@@ -141,7 +144,7 @@ function switch_page(page_id){
     }
 
     else if (page_id === "campus-resources") {
-        load_weather();AC
+        load_weather();
     }
     
 }

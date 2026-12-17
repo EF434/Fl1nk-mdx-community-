@@ -13,7 +13,7 @@ export class Database{
     #database;
     #client;
 
-    constructor(databaseName){
+    constructor(databaseName, connectionURI) {
 
         // create client
         this.#client = new MongoClient(connectionURI, {
@@ -397,7 +397,7 @@ async accept_request(userId, studentId) {
 
 // set database using the variables from .env
 const db = new Database(
-    process.env.MONGODB_USERNAME,
+    process.env.MONGODB_DATABASE,
     process.env.MONGODB_URI
 );
 
