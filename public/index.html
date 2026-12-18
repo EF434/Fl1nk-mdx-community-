@@ -107,7 +107,7 @@
                     <!-- Banner buttons -->
                     <div class="banner-buttons">
                         <button type="button" class="button-1" id="find-classmates"> Find Classmates</button>
-                        <button type="button" class="button-2" id="explore-more">Explore More</button>
+                        <a href="#infomation-cards" class="button-2">Explore More</a>
                     </div>
 
                 </div>
@@ -675,7 +675,8 @@
                         </label>
 
                         <input type="file" id="profile-image" accept="image/*" required>
-\                    </div>
+                        <p class="error-message" id="profile-pic-error"></p>
+                    </div>
 
                     <!-- add full name heading-->
                     <div>
@@ -901,8 +902,9 @@
                 <!-- Upload media feature -->
                 <input type="file" id="post-media" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden>
 
-                <!-- preview the uploaded image -->
+                <!-- preview the uploaded image and video -->
                 <img id="post-preview" src="images/default_pic.png" alt="Uploaded post image" hidden>
+                <video id="video-preview" controls hidden></video>
 
             </div>
 

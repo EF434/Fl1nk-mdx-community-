@@ -162,10 +162,6 @@ document.getElementById("find-classmates").onclick = function () {
     switch_page("program");
 };
 
-document.getElementById("explore-more").onclick = function () {
-    switch_page("feed");
-};
-
 ///////////////////////////////////
 // SignUp page Logic
 ////////////////////////////////////
@@ -710,29 +706,51 @@ registration_photo.onchange = function () {
     }
 };
 
-// show preview of post picture
+
+// show preview of post picture and video
 media_input_button.onchange = function () {
 
-    // get the image
-    const photo = media_input_button.files[0];
+    // get the attached media
+    const file = media_input_button.files[0];
     const preview = document.getElementById("post-preview");
+    const video = document.getElementById("video-preview");
 
     preview.hidden = true;
+    video.hidden = true;
+    video.pause();
 
-    // show the image
-    if (photo) {
-        if (photo.type.startsWith("image/")) {
-            preview.src = URL.createObjectURL(photo);
+    // show the attached media
+    if (file) {
+
+        if (file.type.startsWith("image/")) {
+            preview.src = URL.createObjectURL(file);
             preview.hidden = false;
+        }
+
+        else if (file.type.startsWith("video/")) {
+            video.src = URL.createObjectURL(file);
+            video.hidden = false;
         }
     }
 };
 
-// hide preview image when post form resets
-post_form.onreset = function () {
-    document.getElementById("post-preview").hidden = true;
+// show error if profile pic is not attached
+registration_photo.oninvalid = function () {
+    document.getElementById("profile-pic-error").textContent =
+        "Please upload a profile picture.";
 };
 
+// hide preview of media when post form resets
+post_form.onreset = function () {
+
+    document.getElementById("post-preview").hidden = true;
+
+    const video = document.getElementById("video-preview");
+    
+    video.pause();
+    video.hidden = true;
+    video.removeAttribute("src");
+};
 
 // upload the image or video
 async function uploadMedia(file, url) {
