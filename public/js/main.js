@@ -23,6 +23,8 @@ const create_post_button = document.getElementById("create-post-button");
 const cancel_post_button = document.getElementById("cancel-post");
 const post_form = document.getElementById("post-card");
 const media_input_button = document.getElementById("post-media");
+const following_posts_tab = document.getElementById("following-posts-tab");
+const your_posts_tab = document.getElementById("your-posts-tab");
 
 // community cards and filters
 const community_grid = document.querySelector('.communities-grid');
@@ -100,6 +102,7 @@ let appliedFilters = new URLSearchParams();
 let discussionCode = "";
 let signedInStudent = null;
 let registration_data;
+let feed_view = "following";
 
 // save the community names from dropdown
 const community_names = {};
@@ -193,6 +196,27 @@ cancel_post_button.onclick = function () {
     post_popup.hidden = true;
     post_community.disabled = false;
     discussionCode = "";
+};
+
+
+// showing posts from students user follow
+following_posts_tab.onclick = function () {
+
+    feed_view = "following";
+    following_posts_tab.classList.add("active");
+    your_posts_tab.classList.remove("active");
+
+    load_posts();
+};
+
+// showing posts created by the logged in student
+your_posts_tab.onclick = function () {
+
+    feed_view = "your-posts";
+    your_posts_tab.classList.add("active");
+    following_posts_tab.classList.remove("active");
+
+    load_posts();
 };
 
 ///////////////////////////////////
@@ -600,8 +624,12 @@ async function update_post(card, view, url, method, data) {
 function post_filters(view) {
 
     const filters = new URLSearchParams();
-
     filters.set("view", view);
+
+    // retriving posts created by the logged in student
+    if (view === "your-posts") {
+        filters.set("view", "mine");
+    }
 
     // display posts for selected classmate
     if (view === "student") {
@@ -610,12 +638,12 @@ function post_filters(view) {
 
     // display posts for community discussions
     if (view === "discussion") {
-        filters.set("view", "all");
+        filters.set("view", "following");
         filters.set("community", active_community.code);
     }
 
     // filter following posts by community
-    if (view === "following") {
+    if (["following", "your-posts"].includes(view)) {
         if (feed_community.value !== "all") {
             filters.set("community", feed_community.value);
         }
@@ -634,7 +662,7 @@ function post_filters(view) {
 async function load_posts(view) {
 
     if (!view) {
-        view = "following";
+        view = feed_view;
     }
 
     let list = published_posts;
@@ -674,6 +702,13 @@ async function load_posts(view) {
     // show no posts message
     if (list === myPosts) {
         noPosts.hidden = posts.length > 0;
+    }
+
+    // display message if there no posts of logged in user
+    if (view === "your-posts") {
+        if (posts.length === 0) {
+            list.textContent = "No posts found.";
+        }
     }
 
     // display the posts
@@ -838,7 +873,7 @@ post_form.onsubmit = async function (event) {
             load_posts("discussion");
         }
         else {
-            load_posts();
+            your_posts_tab.click();
         }
 
     } catch (error) {

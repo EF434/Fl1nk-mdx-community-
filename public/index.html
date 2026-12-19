@@ -10,8 +10,7 @@
     <!-- Add a favicon and link external CSS file-->
     <link rel="icon" href="images/favicon.png" type="image/png">
     <link rel="stylesheet" href="css/style.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Lilita+One&family=Playwrite+BE+WAL+Guides&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&family=Lilita+One&family=Playwrite+BE+WAL+Guides&display=swap"
         rel="stylesheet">
 
 </head>
@@ -19,7 +18,7 @@
 <body>
 
     <!-- display a notification when post created -->
-    <div id="publish-post-status" role="status" hidden>
+    <div id="publish-post-status" role="status" hidden> 
         Yayy! Your post has been published successfully!
     </div>
     <!-- Home Page -->
@@ -491,7 +490,13 @@
                 <!-- Feed section -->
                 <div class="feed-bar">
                     <div class="feed-tabs">
-                        <button type="button" class="feed-tab active"> Following</button>
+                        <button type="button" id="following-posts-tab" class="feed-tab active">
+                            Following
+                        </button>
+
+                        <button type="button" id="your-posts-tab" class="feed-tab">
+                            Your Posts
+                        </button>
                     </div>
 
                     <div class="feed-actions">
